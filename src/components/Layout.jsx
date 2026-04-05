@@ -108,7 +108,7 @@ export default function Layout() {
           <Outlet />
         </main>
         <footer className="border-t border-border bg-card px-4 py-2 text-center text-xs text-muted-foreground flex-shrink-0">
-          © {new Date().getFullYear()} Ahmad Usman. All rights reserved.
+          © {new Date().getFullYear()} Ahmad Usman. All rights reserved. &nbsp;|&nbsp; WhatsApp: 0300-6722673
         </footer>
       </div>
     </div>

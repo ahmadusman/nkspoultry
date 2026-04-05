@@ -54,7 +54,7 @@ export default function Staff() {
   const [inviteMsg, setInviteMsg] = useState("");
   const { currentUser } = useAuth();
 
-  const isAdmin = currentUser?.role === "admin";
+  const isAdmin = ["admin", "user"].includes(currentUser?.role);
 
   const load = () =>
     base44.entities.User.list().then((d) => { setUsers(d); setLoading(false); });

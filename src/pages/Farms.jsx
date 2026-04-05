@@ -21,7 +21,7 @@ export default function Farms() {
   const [form, setForm] = useState(empty);
   const { currentUser } = useAuth();
 
-  const isOwner = currentUser?.role === "admin";
+  const isOwner = ["admin", "user"].includes(currentUser?.role);
 
   const load = () => base44.entities.Farm.list().then(d => { setFarms(d); setLoading(false); });
   useEffect(() => { load(); }, []);

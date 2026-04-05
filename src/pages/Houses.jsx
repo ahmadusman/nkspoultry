@@ -21,7 +21,7 @@ export default function Houses() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(empty);
   const { currentUser } = useAuth();
-  const isOwner = currentUser?.role === "admin";
+  const isOwner = ["admin", "user"].includes(currentUser?.role);
 
   const load = () => Promise.all([
     base44.entities.House.list(),

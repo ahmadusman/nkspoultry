@@ -75,7 +75,7 @@ export default function Layout() {
             {sidebarOpen && (
               <div className="flex-1 min-w-0">
                 <p className="text-sidebar-foreground text-xs font-medium truncate">{currentUser?.full_name || "User"}</p>
-                <p className="text-sidebar-foreground/50 text-xs truncate">{currentUser?.role || "user"}</p>
+                <p className="text-sidebar-foreground/50 text-xs truncate capitalize">{["admin","user"].includes(currentUser?.role) ? "Owner (Admin)" : currentUser?.role || "user"}</p>
               </div>
             )}
             {sidebarOpen && (

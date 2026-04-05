@@ -17,6 +17,7 @@ import FeedInventory from './pages/FeedInventory';
 import Sales from './pages/Sales';
 import Expenses from './pages/Expenses';
 import Reports from './pages/Reports';
+import Staff from './pages/Staff';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -56,6 +57,7 @@ const AuthenticatedApp = () => {
         <Route path="/sales" element={<Sales />} />
         <Route path="/expenses" element={<Expenses />} />
         <Route path="/reports" element={<Reports />} />
+        <Route path="/staff" element={<Staff />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>

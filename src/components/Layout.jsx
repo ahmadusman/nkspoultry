@@ -2,8 +2,8 @@ import { Outlet, Link, useLocation } from "react-router-dom";
 import { useState } from "react";
 import {
   LayoutDashboard, Building2, Home, Bird, BookOpen, Syringe,
-  Package, ShoppingCart, DollarSign, BarChart3, ChevronDown,
-  ChevronRight, Menu, X, Bell, User, LogOut
+  Package, ShoppingCart, DollarSign, BarChart3,
+  Menu, X, Bell, User, LogOut, Users
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
@@ -20,6 +20,7 @@ const navItems = [
   { label: "Sales", icon: ShoppingCart, path: "/sales" },
   { label: "Expenses", icon: DollarSign, path: "/expenses" },
   { label: "Reports", icon: BarChart3, path: "/reports" },
+  { label: "Staff", icon: Users, path: "/staff" },
 ];
 
 export default function Layout() {

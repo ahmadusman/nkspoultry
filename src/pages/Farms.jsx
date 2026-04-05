@@ -68,7 +68,7 @@ export default function Farms() {
       <PageHeader
         title="Farms"
         subtitle={`${farms.length} farm(s) under management`}
-        actions={isOwner && <Button size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1" />Add Farm</Button>}
+        actions={<Button size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1" />Add Farm</Button>}
       />
       <DataTable columns={columns} data={farms} searchKey="name" />
 

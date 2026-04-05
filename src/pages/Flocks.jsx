@@ -14,7 +14,8 @@ import { Plus, Pencil, Trash2 } from "lucide-react";
 const empty = {
   farm_id: "", house_id: "", batch_number: "", breed: "", flock_type: "broiler",
   source_hatchery: "", arrival_date: "", initial_count: "", initial_weight_g: "",
-  current_count: "", status: "active", target_weight_g: "", expected_sale_date: "", notes: ""
+  current_count: "", status: "active", target_weight_g: "", expected_sale_date: "",
+  purchase_cost: "", notes: ""
 };
 
 export default function Flocks() {
@@ -47,14 +48,29 @@ export default function Flocks() {
       initial_weight_g: form.initial_weight_g ? Number(form.initial_weight_g) : undefined,
       target_weight_g: form.target_weight_g ? Number(form.target_weight_g) : undefined,
     };
+    const purchaseCost = form.purchase_cost ? Number(form.purchase_cost) : 0;
+    const flockData = { ...data };
+    delete flockData.purchase_cost;
     setModalOpen(false);
     if (editing) {
-      setFlocks(prev => prev.map(f => f.id === editing ? { ...f, ...data } : f));
-      await base44.entities.Flock.update(editing, data);
+      setFlocks(prev => prev.map(f => f.id === editing ? { ...f, ...flockData } : f));
+      await base44.entities.Flock.update(editing, flockData);
     } else {
-      const tmp = { ...data, id: `tmp-${Date.now()}` };
+      const tmp = { ...flockData, id: `tmp-${Date.now()}` };
       setFlocks(prev => [tmp, ...prev]);
-      await base44.entities.Flock.create(data);
+      const created = await base44.entities.Flock.create(flockData);
+      if (purchaseCost > 0) {
+        await base44.entities.Expense.create({
+          farm_id: flockData.farm_id,
+          flock_id: created.id,
+          expense_date: flockData.arrival_date || new Date().toISOString().split("T")[0],
+          category: "chicks_doc",
+          expense_type: "opex",
+          description: `Chick purchase cost — Batch ${flockData.batch_number}`,
+          amount: purchaseCost,
+          currency: "PKR",
+        });
+      }
     }
     load();
   };
@@ -185,6 +201,10 @@ export default function Flocks() {
                 <SelectItem value="closed">Closed</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+          <div>
+            <Label>Purchase Cost (PKR)</Label>
+            <Input type="number" value={form.purchase_cost} onChange={e => set("purchase_cost", e.target.value)} className="mt-1" placeholder="Total cost of chicks" />
           </div>
           <div className="col-span-2">
             <Label>Notes</Label>

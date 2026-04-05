@@ -107,6 +107,9 @@ export default function Layout() {
         <main className="flex-1 overflow-y-auto">
           <Outlet />
         </main>
+        <footer className="border-t border-border bg-card px-4 py-2 text-center text-xs text-muted-foreground flex-shrink-0">
+          © {new Date().getFullYear()} Ahmad Usman. All rights reserved.
+        </footer>
       </div>
     </div>
   );

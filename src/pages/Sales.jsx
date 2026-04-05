@@ -84,8 +84,8 @@ export default function Sales() {
     { key: "sale_type", label: "Type", render: v => v?.replace(/_/g, " ") },
     { key: "buyer_name", label: "Buyer" },
     { key: "quantity", label: "Qty", render: (v, row) => `${v} ${row.unit}` },
-    { key: "price_per_unit", label: "Unit Price", render: (v, row) => `$${v}/${row.unit}` },
-    { key: "total_amount", label: "Total", render: v => `$${(v || 0).toLocaleString()}` },
+    { key: "price_per_unit", label: "Unit Price", render: (v, row) => `PKR ${v}/${row.unit}` },
+    { key: "total_amount", label: "Total", render: v => `PKR ${(v || 0).toLocaleString()}` },
     { key: "payment_status", label: "Payment", render: v => <StatusBadge status={v} /> },
     {
       key: "id", label: "Actions", sortable: false, render: (id, row) => (
@@ -106,7 +106,7 @@ export default function Sales() {
       <div className="grid grid-cols-3 gap-4 mb-6">
         <div className="bg-card border border-border rounded-xl p-4">
           <p className="text-xs text-muted-foreground uppercase tracking-wide">Total Revenue</p>
-          <p className="text-2xl font-bold text-foreground mt-1">${totalRevenue.toLocaleString()}</p>
+          <p className="text-2xl font-bold text-foreground mt-1">PKR {totalRevenue.toLocaleString()}</p>
         </div>
         <div className="bg-card border border-border rounded-xl p-4">
           <p className="text-xs text-muted-foreground uppercase tracking-wide">Total Transactions</p>
@@ -114,7 +114,7 @@ export default function Sales() {
         </div>
         <div className="bg-card border border-border rounded-xl p-4">
           <p className="text-xs text-muted-foreground uppercase tracking-wide">Pending Collection</p>
-          <p className="text-2xl font-bold text-amber-600 mt-1">${pendingAmount.toLocaleString()}</p>
+          <p className="text-2xl font-bold text-amber-600 mt-1">PKR {pendingAmount.toLocaleString()}</p>
         </div>
       </div>
 
@@ -173,11 +173,11 @@ export default function Sales() {
             </Select>
           </div>
           <div>
-            <Label>Price Per Unit ($) *</Label>
+            <Label>Price Per Unit (PKR) *</Label>
             <Input type="number" value={form.price_per_unit} onChange={e => set("price_per_unit", e.target.value)} className="mt-1" />
           </div>
           <div>
-            <Label>Total Amount ($)</Label>
+            <Label>Total Amount (PKR)</Label>
             <Input type="number" value={form.total_amount} onChange={e => set("total_amount", e.target.value)} className="mt-1" />
           </div>
           <div>
@@ -192,11 +192,11 @@ export default function Sales() {
             </Select>
           </div>
           <div>
-            <Label>Amount Received ($)</Label>
+            <Label>Amount Received (PKR)</Label>
             <Input type="number" value={form.amount_received} onChange={e => set("amount_received", e.target.value)} className="mt-1" />
           </div>
           <div>
-            <Label>Transport Cost ($)</Label>
+            <Label>Transport Cost (PKR)</Label>
             <Input type="number" value={form.transport_cost} onChange={e => set("transport_cost", e.target.value)} className="mt-1" />
           </div>
           <div>

@@ -103,12 +103,12 @@ export default function Dashboard() {
         <StatCard title="Total Farms" value={farms.length} icon={Building2} color="blue" />
         <StatCard title="Active Flocks" value={activeFlocks.length} icon={Bird} color="green" />
         <StatCard title="Live Birds" value={totalBirds.toLocaleString()} icon={Bird} color="primary" />
-        <StatCard title="Net Profit" value={`$${profit.toLocaleString()}`} icon={DollarSign} color={profit >= 0 ? "green" : "red"} subtitle={`Revenue: $${totalRevenue.toLocaleString()}`} />
+        <StatCard title="Net Profit" value={`PKR ${profit.toLocaleString()}`} icon={DollarSign} color={profit >= 0 ? "green" : "red"} subtitle={`Revenue: $${totalRevenue.toLocaleString()}`} />
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <StatCard title="Total Revenue" value={`$${totalRevenue.toLocaleString()}`} icon={TrendingUp} color="green" />
-        <StatCard title="Total Expenses" value={`$${totalExpenses.toLocaleString()}`} icon={DollarSign} color="red" />
+        <StatCard title="Total Revenue" value={`PKR ${totalRevenue.toLocaleString()}`} icon={TrendingUp} color="green" />
+        <StatCard title="Total Expenses" value={`PKR ${totalExpenses.toLocaleString()}`} icon={DollarSign} color="red" />
         <StatCard title="Overdue Vaccines" value={overdueVaccinations.length} icon={Syringe} color={overdueVaccinations.length > 0 ? "red" : "green"} />
         <StatCard title="Low Stock Items" value={lowStockMeds.length} icon={Package} color={lowStockMeds.length > 0 ? "amber" : "green"} />
       </div>
@@ -123,7 +123,7 @@ export default function Dashboard() {
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip formatter={(v) => [`$${v.toLocaleString()}`, "Revenue"]} />
+                <Tooltip formatter={(v) => [`PKR ${v.toLocaleString()}`, "Revenue"]} />
                 <Bar dataKey="amount" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

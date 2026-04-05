@@ -13,7 +13,7 @@ import { Plus, Pencil, Trash2 } from "lucide-react";
 const empty = {
   farm_id: "", flock_id: "", expense_date: new Date().toISOString().split("T")[0],
   category: "feed", expense_type: "opex", description: "", amount: "",
-  currency: "USD", vendor: "", approved_by: "", notes: ""
+  currency: "PKR", vendor: "", approved_by: "", notes: ""
 };
 
 const CATEGORIES = ["chicks_doc","feed","medicine_vaccine","labor","utilities","transport","equipment","infrastructure","maintenance","other"];
@@ -68,7 +68,7 @@ export default function Expenses() {
     { key: "expense_type", label: "Type", render: v => <StatusBadge status={v} /> },
     { key: "description", label: "Description", render: v => v || "—" },
     { key: "vendor", label: "Vendor", render: v => v || "—" },
-    { key: "amount", label: "Amount", render: (v, row) => `${row.currency || "USD"} ${(v || 0).toLocaleString()}` },
+    { key: "amount", label: "Amount", render: (v, row) => `${row.currency || "PKR"} ${(v || 0).toLocaleString()}` },
     {
       key: "id", label: "Actions", sortable: false, render: (id, row) => (
         <div className="flex gap-2">
@@ -99,15 +99,15 @@ export default function Expenses() {
       <div className="grid grid-cols-3 gap-4 mb-6">
         <div className="bg-card border border-border rounded-xl p-4">
           <p className="text-xs text-muted-foreground uppercase tracking-wide">Total Expenses</p>
-          <p className="text-2xl font-bold text-foreground mt-1">${total.toLocaleString()}</p>
+          <p className="text-2xl font-bold text-foreground mt-1">PKR {total.toLocaleString()}</p>
         </div>
         <div className="bg-card border border-border rounded-xl p-4">
           <p className="text-xs text-muted-foreground uppercase tracking-wide">CAPEX</p>
-          <p className="text-2xl font-bold text-purple-600 mt-1">${totalCapex.toLocaleString()}</p>
+          <p className="text-2xl font-bold text-purple-600 mt-1">PKR {totalCapex.toLocaleString()}</p>
         </div>
         <div className="bg-card border border-border rounded-xl p-4">
           <p className="text-xs text-muted-foreground uppercase tracking-wide">OPEX</p>
-          <p className="text-2xl font-bold text-cyan-600 mt-1">${totalOpex.toLocaleString()}</p>
+          <p className="text-2xl font-bold text-cyan-600 mt-1">PKR {totalOpex.toLocaleString()}</p>
         </div>
       </div>
 

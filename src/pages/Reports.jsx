@@ -134,9 +134,9 @@ export default function Reports() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-4 gap-4 mb-6">
-        <KpiCard icon={DollarSign} label="Total Revenue" value={`$${totalRevenue.toLocaleString()}`} color="text-emerald-600" />
-        <KpiCard icon={DollarSign} label="Total Expenses" value={`$${totalExpenses.toLocaleString()}`} color="text-red-500" />
-        <KpiCard icon={netProfit >= 0 ? TrendingUp : TrendingDown} label="Net Profit" value={`$${netProfit.toLocaleString()}`} color={netProfit >= 0 ? "text-emerald-600" : "text-red-500"} />
+        <KpiCard icon={DollarSign} label="Total Revenue" value={`PKR ${totalRevenue.toLocaleString()}`} color="text-emerald-600" />
+        <KpiCard icon={DollarSign} label="Total Expenses" value={`PKR ${totalExpenses.toLocaleString()}`} color="text-red-500" />
+        <KpiCard icon={netProfit >= 0 ? TrendingUp : TrendingDown} label="Net Profit" value={`PKR ${netProfit.toLocaleString()}`} color={netProfit >= 0 ? "text-emerald-600" : "text-red-500"} />
         <KpiCard icon={Percent} label="Profit Margin" value={`${margin}%`} color={Number(margin) >= 0 ? "text-emerald-600" : "text-red-500"} />
       </div>
 
@@ -150,7 +150,7 @@ export default function Reports() {
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip formatter={v => `$${Number(v).toLocaleString()}`} />
+                <Tooltip formatter={v => `PKR ${Number(v).toLocaleString()}`} />
                 <Legend />
                 <Bar dataKey="revenue" name="Revenue" fill="#2d9e6b" radius={[3,3,0,0]} />
                 <Bar dataKey="expenses" name="Expenses" fill="#ef4444" radius={[3,3,0,0]} />
@@ -167,7 +167,7 @@ export default function Reports() {
                 <Pie data={expByCategory} cx="50%" cy="50%" outerRadius={85} dataKey="value" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={false} fontSize={10}>
                   {expByCategory.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                 </Pie>
-                <Tooltip formatter={v => `$${Number(v).toLocaleString()}`} />
+                <Tooltip formatter={v => `PKR ${Number(v).toLocaleString()}`} />
               </PieChart>
             </ResponsiveContainer>
           )}
@@ -183,7 +183,7 @@ export default function Reports() {
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
               <XAxis dataKey="farm" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip formatter={v => `$${Number(v).toLocaleString()}`} />
+              <Tooltip formatter={v => `PKR ${Number(v).toLocaleString()}`} />
               <Legend />
               <Bar dataKey="revenue" name="Revenue" fill="#2d9e6b" radius={[3,3,0,0]} />
               <Bar dataKey="expenses" name="Expenses" fill="#ef4444" radius={[3,3,0,0]} />

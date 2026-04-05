@@ -3,9 +3,18 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
-import { AuthProvider, useAuth } from '@/lib/AuthContext';
-import UserNotRegisteredError from '@/components/UserNotRegisteredError';
-// Add page imports here
+import Layout from './components/Layout';
+import Dashboard from './pages/Dashboard';
+import Farms from './pages/Farms';
+import Houses from './pages/Houses';
+import Flocks from './pages/Flocks';
+import DailyLogs from './pages/DailyLogs';
+import Vaccinations from './pages/Vaccinations';
+import MedInventory from './pages/MedInventory';
+import FeedInventory from './pages/FeedInventory';
+import Sales from './pages/Sales';
+import Expenses from './pages/Expenses';
+import Reports from './pages/Reports';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -33,7 +42,19 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <Routes>
-      {/* Add your page Route elements here */}
+      <Route element={<Layout />}>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/farms" element={<Farms />} />
+        <Route path="/houses" element={<Houses />} />
+        <Route path="/flocks" element={<Flocks />} />
+        <Route path="/daily-logs" element={<DailyLogs />} />
+        <Route path="/vaccinations" element={<Vaccinations />} />
+        <Route path="/med-inventory" element={<MedInventory />} />
+        <Route path="/feed-inventory" element={<FeedInventory />} />
+        <Route path="/sales" element={<Sales />} />
+        <Route path="/expenses" element={<Expenses />} />
+        <Route path="/reports" element={<Reports />} />
+      </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

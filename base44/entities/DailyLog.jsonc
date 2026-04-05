@@ -1,0 +1,80 @@
+{
+  "name": "DailyLog",
+  "type": "object",
+  "properties": {
+    "flock_id": {
+      "type": "string",
+      "title": "Flock"
+    },
+    "farm_id": {
+      "type": "string",
+      "title": "Farm"
+    },
+    "house_id": {
+      "type": "string",
+      "title": "House"
+    },
+    "log_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Log Date"
+    },
+    "day_age": {
+      "type": "number",
+      "title": "Bird Age (days)"
+    },
+    "mortality_count": {
+      "type": "number",
+      "title": "Mortality Count",
+      "default": 0
+    },
+    "culled_count": {
+      "type": "number",
+      "title": "Culled Count",
+      "default": 0
+    },
+    "feed_consumed_kg": {
+      "type": "number",
+      "title": "Feed Consumed (kg)"
+    },
+    "water_consumed_liters": {
+      "type": "number",
+      "title": "Water Consumed (liters)"
+    },
+    "avg_weight_g": {
+      "type": "number",
+      "title": "Avg Sample Weight (g)"
+    },
+    "temperature_min": {
+      "type": "number",
+      "title": "Min Temp (\u00b0C)"
+    },
+    "temperature_max": {
+      "type": "number",
+      "title": "Max Temp (\u00b0C)"
+    },
+    "humidity_percent": {
+      "type": "number",
+      "title": "Humidity (%)"
+    },
+    "eggs_collected": {
+      "type": "number",
+      "title": "Eggs Collected (layers only)"
+    },
+    "fcr": {
+      "type": "number",
+      "title": "FCR (auto-calculated)"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "flock_id",
+    "farm_id",
+    "house_id",
+    "log_date",
+    "day_age"
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "name": "Sale",
+  "type": "object",
+  "properties": {
+    "farm_id": {
+      "type": "string",
+      "title": "Farm"
+    },
+    "flock_id": {
+      "type": "string",
+      "title": "Flock"
+    },
+    "sale_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Sale Date"
+    },
+    "sale_type": {
+      "type": "string",
+      "enum": [
+        "birds_by_weight",
+        "birds_by_count",
+        "eggs",
+        "manure",
+        "other"
+      ],
+      "title": "Sale Type"
+    },
+    "buyer_name": {
+      "type": "string",
+      "title": "Buyer Name"
+    },
+    "buyer_contact": {
+      "type": "string",
+      "title": "Buyer Contact"
+    },
+    "quantity": {
+      "type": "number",
+      "title": "Quantity (birds/kg/crates)"
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "birds",
+        "kg",
+        "crates",
+        "tons"
+      ],
+      "title": "Unit"
+    },
+    "price_per_unit": {
+      "type": "number",
+      "title": "Price Per Unit"
+    },
+    "total_amount": {
+      "type": "number",
+      "title": "Total Amount"
+    },
+    "payment_status": {
+      "type": "string",
+      "enum": [
+        "paid",
+        "pending",
+        "partial"
+      ],
+      "title": "Payment Status",
+      "default": "pending"
+    },
+    "amount_received": {
+      "type": "number",
+      "title": "Amount Received"
+    },
+    "transport_cost": {
+      "type": "number",
+      "title": "Transport Cost"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "farm_id",
+    "flock_id",
+    "sale_date",
+    "sale_type",
+    "quantity",
+    "price_per_unit",
+    "total_amount"
+  ]
+}

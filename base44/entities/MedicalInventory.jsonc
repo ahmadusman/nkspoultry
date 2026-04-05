@@ -1,0 +1,74 @@
+{
+  "name": "MedicalInventory",
+  "type": "object",
+  "properties": {
+    "farm_id": {
+      "type": "string",
+      "title": "Farm"
+    },
+    "product_name": {
+      "type": "string",
+      "title": "Product Name"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "vaccine",
+        "antibiotic",
+        "vitamin",
+        "supplement",
+        "disinfectant",
+        "other"
+      ],
+      "title": "Category"
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "ml",
+        "g",
+        "kg",
+        "doses",
+        "vials",
+        "tablets"
+      ],
+      "title": "Unit"
+    },
+    "quantity_in_stock": {
+      "type": "number",
+      "title": "Quantity In Stock"
+    },
+    "reorder_level": {
+      "type": "number",
+      "title": "Reorder Level"
+    },
+    "expiry_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Expiry Date"
+    },
+    "withdrawal_period_days": {
+      "type": "number",
+      "title": "Withdrawal Period (days)"
+    },
+    "supplier": {
+      "type": "string",
+      "title": "Supplier"
+    },
+    "cost_per_unit": {
+      "type": "number",
+      "title": "Cost Per Unit"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "farm_id",
+    "product_name",
+    "category",
+    "unit",
+    "quantity_in_stock"
+  ]
+}

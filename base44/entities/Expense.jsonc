@@ -1,0 +1,79 @@
+{
+  "name": "Expense",
+  "type": "object",
+  "properties": {
+    "farm_id": {
+      "type": "string",
+      "title": "Farm"
+    },
+    "flock_id": {
+      "type": "string",
+      "title": "Flock (optional)"
+    },
+    "expense_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "chicks_doc",
+        "feed",
+        "medicine_vaccine",
+        "labor",
+        "utilities",
+        "transport",
+        "equipment",
+        "infrastructure",
+        "maintenance",
+        "other"
+      ],
+      "title": "Category"
+    },
+    "expense_type": {
+      "type": "string",
+      "enum": [
+        "capex",
+        "opex"
+      ],
+      "title": "Type (CAPEX/OPEX)"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "amount": {
+      "type": "number",
+      "title": "Amount"
+    },
+    "currency": {
+      "type": "string",
+      "default": "USD",
+      "title": "Currency"
+    },
+    "vendor": {
+      "type": "string",
+      "title": "Vendor / Supplier"
+    },
+    "receipt_url": {
+      "type": "string",
+      "title": "Receipt URL"
+    },
+    "approved_by": {
+      "type": "string",
+      "title": "Approved By"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "farm_id",
+    "expense_date",
+    "category",
+    "expense_type",
+    "amount"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "name": "Flock",
+  "type": "object",
+  "properties": {
+    "farm_id": {
+      "type": "string",
+      "title": "Farm"
+    },
+    "house_id": {
+      "type": "string",
+      "title": "House"
+    },
+    "batch_number": {
+      "type": "string",
+      "title": "Batch Number"
+    },
+    "breed": {
+      "type": "string",
+      "title": "Breed"
+    },
+    "flock_type": {
+      "type": "string",
+      "enum": [
+        "broiler",
+        "layer"
+      ],
+      "title": "Flock Type"
+    },
+    "source_hatchery": {
+      "type": "string",
+      "title": "Source Hatchery"
+    },
+    "arrival_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Arrival Date"
+    },
+    "initial_count": {
+      "type": "number",
+      "title": "Initial Bird Count"
+    },
+    "initial_weight_g": {
+      "type": "number",
+      "title": "Initial Avg Weight (g)"
+    },
+    "current_count": {
+      "type": "number",
+      "title": "Current Bird Count"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "sold",
+        "closed"
+      ],
+      "title": "Status",
+      "default": "active"
+    },
+    "target_weight_g": {
+      "type": "number",
+      "title": "Target Weight (g)"
+    },
+    "expected_sale_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Expected Sale Date"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "farm_id",
+    "house_id",
+    "batch_number",
+    "breed",
+    "flock_type",
+    "arrival_date",
+    "initial_count"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "name": "MedicationRecord",
+  "type": "object",
+  "properties": {
+    "flock_id": {
+      "type": "string",
+      "title": "Flock"
+    },
+    "farm_id": {
+      "type": "string",
+      "title": "Farm"
+    },
+    "inventory_id": {
+      "type": "string",
+      "title": "Product Used"
+    },
+    "product_name": {
+      "type": "string",
+      "title": "Product Name"
+    },
+    "administered_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date Administered"
+    },
+    "day_age": {
+      "type": "number",
+      "title": "Bird Age (days)"
+    },
+    "quantity_used": {
+      "type": "number",
+      "title": "Quantity Used"
+    },
+    "unit": {
+      "type": "string",
+      "title": "Unit"
+    },
+    "withdrawal_period_days": {
+      "type": "number",
+      "title": "Withdrawal Period (days)"
+    },
+    "withdrawal_clear_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Safe to Sell After"
+    },
+    "administered_by": {
+      "type": "string",
+      "title": "Administered By"
+    },
+    "reason": {
+      "type": "string",
+      "title": "Reason / Diagnosis"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "flock_id",
+    "farm_id",
+    "product_name",
+    "administered_date"
+  ]
+}

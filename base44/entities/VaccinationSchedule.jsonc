@@ -1,0 +1,81 @@
+{
+  "name": "VaccinationSchedule",
+  "type": "object",
+  "properties": {
+    "flock_id": {
+      "type": "string",
+      "title": "Flock"
+    },
+    "farm_id": {
+      "type": "string",
+      "title": "Farm"
+    },
+    "vaccine_name": {
+      "type": "string",
+      "title": "Vaccine Name"
+    },
+    "disease_target": {
+      "type": "string",
+      "title": "Disease Target"
+    },
+    "scheduled_day_age": {
+      "type": "number",
+      "title": "Scheduled Day Age"
+    },
+    "scheduled_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Scheduled Date"
+    },
+    "actual_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Actual Date Administered"
+    },
+    "route": {
+      "type": "string",
+      "enum": [
+        "drinking_water",
+        "eye_drop",
+        "injection",
+        "spray",
+        "wing_web"
+      ],
+      "title": "Route"
+    },
+    "dose_per_bird": {
+      "type": "number",
+      "title": "Dose Per Bird"
+    },
+    "administered_by": {
+      "type": "string",
+      "title": "Administered By"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "scheduled",
+        "completed",
+        "missed",
+        "skipped"
+      ],
+      "title": "Status",
+      "default": "scheduled"
+    },
+    "batch_number": {
+      "type": "string",
+      "title": "Vaccine Batch No."
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "flock_id",
+    "farm_id",
+    "vaccine_name",
+    "scheduled_day_age",
+    "scheduled_date"
+  ]
+}

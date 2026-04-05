@@ -1,0 +1,70 @@
+{
+  "name": "FeedInventory",
+  "type": "object",
+  "properties": {
+    "farm_id": {
+      "type": "string",
+      "title": "Farm"
+    },
+    "feed_type": {
+      "type": "string",
+      "enum": [
+        "starter",
+        "grower",
+        "finisher",
+        "layer_mash",
+        "pre_starter",
+        "custom"
+      ],
+      "title": "Feed Type"
+    },
+    "product_name": {
+      "type": "string",
+      "title": "Product / Brand Name"
+    },
+    "quantity_kg": {
+      "type": "number",
+      "title": "Quantity (kg)"
+    },
+    "quantity_bags": {
+      "type": "number",
+      "title": "Quantity (bags)"
+    },
+    "bag_weight_kg": {
+      "type": "number",
+      "title": "Bag Weight (kg)",
+      "default": 50
+    },
+    "reorder_level_kg": {
+      "type": "number",
+      "title": "Reorder Level (kg)"
+    },
+    "cost_per_kg": {
+      "type": "number",
+      "title": "Cost Per Kg"
+    },
+    "supplier": {
+      "type": "string",
+      "title": "Supplier"
+    },
+    "received_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Received Date"
+    },
+    "batch_number": {
+      "type": "string",
+      "title": "Batch Number"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "farm_id",
+    "feed_type",
+    "product_name",
+    "quantity_kg"
+  ]
+}

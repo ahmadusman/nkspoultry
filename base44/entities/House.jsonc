@@ -1,0 +1,61 @@
+{
+  "name": "House",
+  "type": "object",
+  "properties": {
+    "farm_id": {
+      "type": "string",
+      "title": "Farm"
+    },
+    "name": {
+      "type": "string",
+      "title": "House Name"
+    },
+    "house_type": {
+      "type": "string",
+      "enum": [
+        "broiler",
+        "layer",
+        "mixed"
+      ],
+      "title": "Type"
+    },
+    "capacity": {
+      "type": "number",
+      "title": "Capacity (birds)"
+    },
+    "area_sqft": {
+      "type": "number",
+      "title": "Area (sqft)"
+    },
+    "ventilation_type": {
+      "type": "string",
+      "enum": [
+        "natural",
+        "tunnel",
+        "cross"
+      ],
+      "title": "Ventilation Type"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "empty",
+        "cleaning",
+        "maintenance"
+      ],
+      "title": "Status",
+      "default": "empty"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "farm_id",
+    "name",
+    "house_type",
+    "capacity"
+  ]
+}

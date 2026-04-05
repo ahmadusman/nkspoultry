@@ -1,0 +1,54 @@
+{
+  "name": "WeightRecord",
+  "type": "object",
+  "properties": {
+    "flock_id": {
+      "type": "string",
+      "title": "Flock"
+    },
+    "farm_id": {
+      "type": "string",
+      "title": "Farm"
+    },
+    "record_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Record Date"
+    },
+    "week_number": {
+      "type": "number",
+      "title": "Week Number"
+    },
+    "day_age": {
+      "type": "number",
+      "title": "Day Age"
+    },
+    "sample_size": {
+      "type": "number",
+      "title": "Sample Size (birds)"
+    },
+    "avg_weight_g": {
+      "type": "number",
+      "title": "Average Weight (g)"
+    },
+    "std_weight_g": {
+      "type": "number",
+      "title": "Standard Weight (g)"
+    },
+    "uniformity_percent": {
+      "type": "number",
+      "title": "Uniformity (%)"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "flock_id",
+    "farm_id",
+    "record_date",
+    "week_number",
+    "avg_weight_g"
+  ]
+}

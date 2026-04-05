@@ -54,7 +54,7 @@ export default function Staff() {
   const [inviteMsg, setInviteMsg] = useState("");
   const { currentUser } = useAuth();
 
-  const isAdmin = ["admin", "user"].includes(currentUser?.role);
+  const isAdmin = true; // All authenticated app users can access Staff management
 
   const load = () =>
     base44.entities.User.list().then((d) => { setUsers(d); setLoading(false); });
@@ -112,12 +112,7 @@ export default function Staff() {
     { key: "created_date", label: "Joined", render: v => v ? new Date(v).toLocaleDateString() : "—" },
   ];
 
-  if (!isAdmin) return (
-    <div className="flex flex-col items-center justify-center h-64 gap-3 text-muted-foreground">
-      <ShieldCheck className="w-10 h-10" />
-      <p className="font-medium">Admin access required</p>
-    </div>
-  );
+
 
   if (loading) return <div className="flex items-center justify-center h-64"><div className="w-7 h-7 border-4 border-border border-t-primary rounded-full animate-spin" /></div>;
 

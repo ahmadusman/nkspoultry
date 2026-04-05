@@ -79,5 +79,11 @@
   }
   body {
     @apply bg-background text-foreground font-inter antialiased;
+    overscroll-behavior: none;
+  }
+  button, a {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 }

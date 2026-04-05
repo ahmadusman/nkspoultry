@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import usePullToRefresh from "../hooks/usePullToRefresh";
 import { base44 } from "@/api/base44Client";
 import StatCard from "../components/StatCard";
 import { Bird, Building2, Home, AlertTriangle, TrendingUp, DollarSign, Package, Syringe } from "lucide-react";
@@ -14,20 +15,22 @@ export default function Dashboard() {
   const [medInventory, setMedInventory] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    Promise.all([
-      base44.entities.Farm.list(),
-      base44.entities.Flock.list(),
-      base44.entities.Sale.list(),
-      base44.entities.Expense.list(),
-      base44.entities.VaccinationSchedule.list(),
-      base44.entities.MedicalInventory.list(),
-    ]).then(([f, fl, s, e, v, mi]) => {
-      setFarms(f); setFlocks(fl); setSales(s); setExpenses(e);
-      setVaccinations(v); setMedInventory(mi);
-      setLoading(false);
-    });
-  }, []);
+  const load = useCallback(() => Promise.all([
+    base44.entities.Farm.list(),
+    base44.entities.Flock.list(),
+    base44.entities.Sale.list(),
+    base44.entities.Expense.list(),
+    base44.entities.VaccinationSchedule.list(),
+    base44.entities.MedicalInventory.list(),
+  ]).then(([f, fl, s, e, v, mi]) => {
+    setFarms(f); setFlocks(fl); setSales(s); setExpenses(e);
+    setVaccinations(v); setMedInventory(mi);
+    setLoading(false);
+  }), []);
+
+  const pulling = usePullToRefresh(load);
+
+  useEffect(() => { load(); }, [load]);
 
   const activeFlocks = flocks.filter(f => f.status === "active");
   const totalRevenue = sales.reduce((s, x) => s + (x.total_amount || 0), 0);
@@ -60,6 +63,12 @@ export default function Dashboard() {
 
   return (
     <div className="p-6">
+      {pulling && (
+        <div className="flex items-center justify-center py-3">
+          <div className="w-5 h-5 border-2 border-border border-t-primary rounded-full animate-spin" />
+          <span className="ml-2 text-xs text-muted-foreground">Refreshing...</span>
+        </div>
+      )}
       <div className="mb-6">
         <h1 className="text-xl font-bold text-foreground">Dashboard</h1>
         <p className="text-muted-foreground text-sm mt-0.5">Overview of all farm operations</p>

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import usePullToRefresh from "../hooks/usePullToRefresh";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "../components/PageHeader";
 import DataTable from "../components/DataTable";
@@ -25,13 +26,15 @@ export default function Flocks() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(empty);
 
-  const load = () => Promise.all([
+  const load = useCallback(() => Promise.all([
     base44.entities.Flock.list(),
     base44.entities.Farm.list(),
     base44.entities.House.list(),
-  ]).then(([fl, f, h]) => { setFlocks(fl); setFarms(f); setHouses(h); setLoading(false); });
+  ]).then(([fl, f, h]) => { setFlocks(fl); setFarms(f); setHouses(h); setLoading(false); }), []);
 
-  useEffect(() => { load(); }, []);
+  const pulling = usePullToRefresh(load);
+
+  useEffect(() => { load(); }, [load]);
 
   const openAdd = () => { setForm(empty); setEditing(null); setModalOpen(true); };
   const openEdit = (row) => { setForm(row); setEditing(row.id); setModalOpen(true); };
@@ -90,6 +93,12 @@ export default function Flocks() {
 
   return (
     <div className="p-6">
+      {pulling && (
+        <div className="flex items-center justify-center py-3">
+          <div className="w-5 h-5 border-2 border-border border-t-primary rounded-full animate-spin" />
+          <span className="ml-2 text-xs text-muted-foreground">Refreshing...</span>
+        </div>
+      )}
       <PageHeader
         title="Flock Management"
         subtitle={`${flocks.filter(f => f.status === "active").length} active flock(s)`}

@@ -1,9 +1,10 @@
 import { Outlet, Link, useLocation } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import {
   LayoutDashboard, Building2, Home, Bird, BookOpen, Syringe,
   Package, ShoppingCart, DollarSign, BarChart3,
-  Menu, X, Bell, User, LogOut, Users
+  Menu, X, Bell, User, LogOut, Users, MoreHorizontal, ChevronRight
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
@@ -23,15 +24,28 @@ const navItems = [
   { label: "Staff", icon: Users, path: "/staff" },
 ];
 
+const moreNavItems = [
+  { label: "Houses", icon: Home, path: "/houses" },
+  { label: "Daily Logs", icon: BookOpen, path: "/daily-logs" },
+  { label: "Vaccinations", icon: Syringe, path: "/vaccinations" },
+  { label: "Med Inventory", icon: Package, path: "/med-inventory" },
+  { label: "Feed Inventory", icon: Package, path: "/feed-inventory" },
+  { label: "Expenses", icon: DollarSign, path: "/expenses" },
+  { label: "Reports", icon: BarChart3, path: "/reports" },
+  { label: "Staff", icon: Users, path: "/staff" },
+  { label: "Profile", icon: User, path: "/profile" },
+];
+
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [moreOpen, setMoreOpen] = useState(false);
   const location = useLocation();
   const { currentUser } = useAuth();
 
   return (
     <div className="flex h-screen bg-background font-inter overflow-hidden">
       {/* Sidebar */}
-      <aside className={`${sidebarOpen ? "w-60" : "w-16"} bg-sidebar flex-shrink-0 flex flex-col transition-all duration-300 ease-in-out`}>
+      <aside className={`${sidebarOpen ? "w-60" : "w-16"} bg-sidebar flex-shrink-0 hidden md:flex flex-col transition-all duration-300 ease-in-out`}>
         {/* Logo */}
         <div className="flex items-center gap-3 px-4 py-5 border-b border-sidebar-border">
           <div className="w-8 h-8 rounded-lg bg-sidebar-primary flex items-center justify-center flex-shrink-0">
@@ -105,12 +119,71 @@ export default function Layout() {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto">
-          <Outlet />
+        <main className="flex-1 overflow-y-auto pb-16 md:pb-0">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location.pathname}
+              initial={{ x: 20, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: -20, opacity: 0 }}
+              transition={{ duration: 0.18 }}
+            >
+              <Outlet />
+            </motion.div>
+          </AnimatePresence>
         </main>
-        <footer className="border-t border-border bg-card px-4 py-2 text-center text-xs text-muted-foreground flex-shrink-0">
+        <footer className="hidden md:block border-t border-border bg-card px-4 py-2 text-center text-xs text-muted-foreground flex-shrink-0">
           © {new Date().getFullYear()} Ahmad Usman. All rights reserved. &nbsp;|&nbsp; WhatsApp: 0300-6722673
         </footer>
+
+        {/* Mobile Bottom Tab Bar */}
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 flex items-center justify-around px-2 h-16" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+          {[
+            { label: "Dashboard", icon: LayoutDashboard, path: "/" },
+            { label: "Flocks", icon: Bird, path: "/flocks" },
+            { label: "Sales", icon: ShoppingCart, path: "/sales" },
+          ].map(item => {
+            const active = location.pathname === item.path;
+            return (
+              <Link key={item.path} to={item.path} className={`flex flex-col items-center gap-0.5 px-4 py-2 rounded-lg transition-colors ${ active ? "text-primary" : "text-muted-foreground" }`}>
+                <item.icon className="w-5 h-5" />
+                <span className="text-[10px] font-medium">{item.label}</span>
+              </Link>
+            );
+          })}
+          <button onClick={() => setMoreOpen(true)} className="flex flex-col items-center gap-0.5 px-4 py-2 rounded-lg text-muted-foreground">
+            <MoreHorizontal className="w-5 h-5" />
+            <span className="text-[10px] font-medium">More</span>
+          </button>
+        </nav>
+
+        {/* More Overlay */}
+        <AnimatePresence>
+          {moreOpen && (
+            <motion.div
+              className="md:hidden fixed inset-0 z-50 flex flex-col justify-end"
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            >
+              <div className="absolute inset-0 bg-black/40" onClick={() => setMoreOpen(false)} />
+              <motion.div
+                className="relative bg-card rounded-t-2xl p-4 pb-8"
+                initial={{ y: 300 }} animate={{ y: 0 }} exit={{ y: 300 }} transition={{ type: "spring", damping: 30 }}
+              >
+                <div className="w-10 h-1 bg-border rounded-full mx-auto mb-4" />
+                <p className="text-xs font-semibold text-muted-foreground uppercase mb-3 px-2">More Pages</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {moreNavItems.map(item => (
+                    <Link key={item.path} to={item.path} onClick={() => setMoreOpen(false)}
+                      className={`flex items-center gap-3 px-3 py-3 rounded-xl border border-border transition-colors ${ location.pathname === item.path ? "bg-primary/10 border-primary/30 text-primary" : "text-foreground hover:bg-muted" }`}>
+                      <item.icon className="w-4 h-4 flex-shrink-0" />
+                      <span className="text-sm font-medium">{item.label}</span>
+                    </Link>
+                  ))}
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

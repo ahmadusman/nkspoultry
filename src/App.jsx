@@ -18,6 +18,7 @@ import Sales from './pages/Sales';
 import Expenses from './pages/Expenses';
 import Reports from './pages/Reports';
 import Staff from './pages/Staff';
+import ProfileSettings from './pages/ProfileSettings';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -58,6 +59,7 @@ const AuthenticatedApp = () => {
         <Route path="/expenses" element={<Expenses />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/staff" element={<Staff />} />
+        <Route path="/profile" element={<ProfileSettings />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>

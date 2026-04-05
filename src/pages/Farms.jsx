@@ -31,14 +31,21 @@ export default function Farms() {
 
   const save = async () => {
     const data = { ...form, total_area_sqft: form.total_area_sqft ? Number(form.total_area_sqft) : undefined };
-    if (editing) await base44.entities.Farm.update(editing, data);
-    else await base44.entities.Farm.create(data);
     setModalOpen(false);
+    if (editing) {
+      setFarms(prev => prev.map(f => f.id === editing ? { ...f, ...data } : f));
+      await base44.entities.Farm.update(editing, data);
+    } else {
+      const tmp = { ...data, id: `tmp-${Date.now()}` };
+      setFarms(prev => [tmp, ...prev]);
+      await base44.entities.Farm.create(data);
+    }
     load();
   };
 
   const del = async (id) => {
     if (!confirm("Delete this farm?")) return;
+    setFarms(prev => prev.filter(f => f.id !== id));
     await base44.entities.Farm.delete(id);
     load();
   };

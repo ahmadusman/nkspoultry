@@ -1,4 +1,7 @@
 import { Outlet, Link, useLocation } from "react-router-dom";
+import Dashboard from "../pages/Dashboard";
+import Flocks from "../pages/Flocks";
+import Sales from "../pages/Sales";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import {
@@ -120,17 +123,30 @@ export default function Layout() {
 
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto pb-16 md:pb-0">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={location.pathname}
-              initial={{ x: 20, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: -20, opacity: 0 }}
-              transition={{ duration: 0.18 }}
-            >
-              <Outlet />
-            </motion.div>
-          </AnimatePresence>
+          {/* Always-mounted bottom-tab pages — hidden via CSS when inactive */}
+          {[
+            { path: "/", Component: Dashboard },
+            { path: "/flocks", Component: Flocks },
+            { path: "/sales", Component: Sales },
+          ].map(({ path, Component }) => (
+            <div key={path} style={{ display: location.pathname === path ? "block" : "none" }}>
+              <Component />
+            </div>
+          ))}
+          {/* All other routes rendered normally */}
+          {!["/", "/flocks", "/sales"].includes(location.pathname) && (
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={location.pathname}
+                initial={{ x: 20, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                exit={{ x: -20, opacity: 0 }}
+                transition={{ duration: 0.18 }}
+              >
+                <Outlet />
+              </motion.div>
+            </AnimatePresence>
+          )}
         </main>
         <footer className="hidden md:block border-t border-border bg-card px-4 py-2 text-center text-xs text-muted-foreground flex-shrink-0">
           © {new Date().getFullYear()} Ahmad Usman. All rights reserved. &nbsp;|&nbsp; WhatsApp: 0300-6722673

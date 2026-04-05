@@ -47,14 +47,21 @@ export default function Flocks() {
       initial_weight_g: form.initial_weight_g ? Number(form.initial_weight_g) : undefined,
       target_weight_g: form.target_weight_g ? Number(form.target_weight_g) : undefined,
     };
-    if (editing) await base44.entities.Flock.update(editing, data);
-    else await base44.entities.Flock.create(data);
     setModalOpen(false);
+    if (editing) {
+      setFlocks(prev => prev.map(f => f.id === editing ? { ...f, ...data } : f));
+      await base44.entities.Flock.update(editing, data);
+    } else {
+      const tmp = { ...data, id: `tmp-${Date.now()}` };
+      setFlocks(prev => [tmp, ...prev]);
+      await base44.entities.Flock.create(data);
+    }
     load();
   };
 
   const del = async (id) => {
     if (!confirm("Delete this flock?")) return;
+    setFlocks(prev => prev.filter(f => f.id !== id));
     await base44.entities.Flock.delete(id);
     load();
   };

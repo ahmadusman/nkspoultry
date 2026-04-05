@@ -62,14 +62,21 @@ export default function DailyLogs() {
       eggs_collected: n("eggs_collected"),
       fcr,
     };
-    if (editing) await base44.entities.DailyLog.update(editing, data);
-    else await base44.entities.DailyLog.create(data);
     setModalOpen(false);
+    if (editing) {
+      setLogs(prev => prev.map(l => l.id === editing ? { ...l, ...data } : l));
+      await base44.entities.DailyLog.update(editing, data);
+    } else {
+      const tmp = { ...data, id: `tmp-${Date.now()}` };
+      setLogs(prev => [tmp, ...prev]);
+      await base44.entities.DailyLog.create(data);
+    }
     load();
   };
 
   const del = async (id) => {
     if (!confirm("Delete this log?")) return;
+    setLogs(prev => prev.filter(l => l.id !== id));
     await base44.entities.DailyLog.delete(id);
     load();
   };

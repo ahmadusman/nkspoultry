@@ -40,15 +40,16 @@ const moreNavItems = [
 ];
 
 export default function Layout() {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+  const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
   const [moreOpen, setMoreOpen] = useState(false);
   const location = useLocation();
   const { currentUser } = useAuth();
 
   return (
     <div className="flex h-screen bg-background font-inter overflow-hidden">
-      {/* Sidebar */}
-      <aside className={`${sidebarOpen ? "w-60" : "w-16"} bg-sidebar flex-shrink-0 hidden md:flex flex-col transition-all duration-300 ease-in-out`}>
+      {/* Sidebar - desktop only */}
+      <aside className={`${sidebarOpen ? "w-60" : "w-16"} bg-sidebar flex-shrink-0 flex-col transition-all duration-300 ease-in-out`} style={{ display: window.innerWidth < 768 ? 'none' : 'flex' }}>
         {/* Logo */}
         <div className="flex items-center gap-3 px-4 py-5 border-b border-sidebar-border">
           <div className="w-8 h-8 rounded-lg bg-sidebar-primary flex items-center justify-center flex-shrink-0">
@@ -108,12 +109,21 @@ export default function Layout() {
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Topbar */}
         <header className="h-14 border-b border-border bg-card flex items-center justify-between px-4 flex-shrink-0">
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center transition-colors"
-          >
-            {sidebarOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-          </button>
+          {window.innerWidth < 768 ? (
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
+                <Bird className="w-4 h-4 text-white" />
+              </div>
+              <span className="font-semibold text-sm text-foreground">PoultryPro</span>
+            </div>
+          ) : (
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center transition-colors"
+            >
+              {sidebarOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          )}
           <div className="flex items-center gap-2">
             <button className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center transition-colors relative">
               <Bell className="w-4 h-4" />
@@ -148,12 +158,14 @@ export default function Layout() {
             </AnimatePresence>
           )}
         </main>
-        <footer className="hidden md:block border-t border-border bg-card px-4 py-2 text-center text-xs text-muted-foreground flex-shrink-0">
+        <footer className="border-t border-border bg-card px-4 py-2 text-center text-xs text-muted-foreground flex-shrink-0"
+          style={{ display: window.innerWidth < 768 ? 'none' : 'block' }}>
           © {new Date().getFullYear()} Ahmad Usman. All rights reserved. &nbsp;|&nbsp; WhatsApp: 0300-6722673
         </footer>
 
         {/* Mobile Bottom Tab Bar */}
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 flex items-center justify-around px-2 h-16" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <nav className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50 flex items-center justify-around px-2 h-16"
+          style={{ display: window.innerWidth >= 768 ? 'none' : 'flex' }} style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
           {[
             { label: "Dashboard", icon: LayoutDashboard, path: "/" },
             { label: "Flocks", icon: Bird, path: "/flocks" },

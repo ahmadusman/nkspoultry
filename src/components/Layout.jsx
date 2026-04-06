@@ -28,6 +28,9 @@ const navItems = [
 ];
 
 const moreNavItems = [
+  { label: "Farms", icon: Building2, path: "/farms" },
+  { label: "Flocks", icon: Bird, path: "/flocks" },
+  { label: "Sales", icon: ShoppingCart, path: "/sales" },
   { label: "Houses", icon: Home, path: "/houses" },
   { label: "Daily Logs", icon: BookOpen, path: "/daily-logs" },
   { label: "Vaccinations", icon: Syringe, path: "/vaccinations" },

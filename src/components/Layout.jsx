@@ -111,7 +111,7 @@ export default function Layout() {
       {/* Main */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Topbar */}
-        <header className="h-14 border-b border-border bg-card flex items-center justify-between px-4 flex-shrink-0">
+        <header className="border-b border-border bg-card flex items-center justify-between px-4 flex-shrink-0" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 0.875rem)', paddingBottom: '0.875rem' }}>
           {window.innerWidth < 768 ? (
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
@@ -176,7 +176,7 @@ export default function Layout() {
           ].map(item => {
             const active = location.pathname === item.path;
             return (
-              <Link key={item.path} to={item.path} className={`flex flex-col items-center gap-0.5 px-4 py-2 rounded-lg transition-colors ${ active ? "text-primary" : "text-muted-foreground" }`}>
+              <Link key={item.path} to={item.path} onClick={() => { if (location.pathname === item.path) window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`flex flex-col items-center gap-0.5 px-4 py-2 rounded-lg transition-colors ${ active ? "text-primary" : "text-muted-foreground" }`}>
                 <item.icon className="w-5 h-5" />
                 <span className="text-[10px] font-medium">{item.label}</span>
               </Link>

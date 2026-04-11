@@ -78,7 +78,7 @@ export default function DataTable({ columns, data, searchKey, onRowClick }) {
                   className={`border-b border-border last:border-0 transition-colors ${onRowClick ? "cursor-pointer hover:bg-muted/30" : ""}`}
                 >
                   {columns.map((col) => (
-                    <td key={col.key} className="px-4 py-3 text-foreground whitespace-nowrap">
+                    <td key={col.key} className="px-4 py-4 text-foreground whitespace-nowrap">
                       {col.render ? col.render(row[col.key], row) : (row[col.key] ?? "—")}
                     </td>
                   ))}

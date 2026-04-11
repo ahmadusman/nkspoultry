@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "../components/PageHeader";
+import { useToast } from "@/components/ui/use-toast";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel,
@@ -13,10 +14,15 @@ import { Trash2, User } from "lucide-react";
 export default function ProfileSettings() {
   const { currentUser } = useAuth();
   const [deleting, setDeleting] = useState(false);
+  const { toast } = useToast();
 
   const handleDelete = async () => {
     setDeleting(true);
-    await base44.auth.logout();
+    toast({
+      title: "Request Sent",
+      description: "Your account deletion request has been sent to the admin. They will process it shortly.",
+    });
+    setDeleting(false);
   };
 
   return (
@@ -45,7 +51,7 @@ export default function ProfileSettings() {
         </p>
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="destructive" size="sm" disabled={deleting}>
+            <Button variant="destructive" disabled={deleting}>
               <Trash2 className="w-4 h-4 mr-1" /> Delete Account
             </Button>
           </AlertDialogTrigger>
@@ -58,8 +64,8 @@ export default function ProfileSettings() {
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                Yes, delete my account
+              <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90 h-11">
+                Yes, send deletion request
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

@@ -11,6 +11,10 @@
       ],
       "title": "Role",
       "default": "supervisor"
+    },
+    "farm_id": {
+      "type": "string",
+      "title": "Assigned Farm"
     }
   }
 }

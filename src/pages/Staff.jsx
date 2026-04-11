@@ -46,10 +46,11 @@ const ROLE_PERMISSIONS = {
 
 export default function Staff() {
   const [users, setUsers] = useState([]);
+  const [farms, setFarms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [rbacOpen, setRbacOpen] = useState(false);
-  const [form, setForm] = useState({ email: "", role: "supervisor" });
+  const [form, setForm] = useState({ email: "", role: "supervisor", farm_id: "" });
   const [inviting, setInviting] = useState(false);
   const [inviteMsg, setInviteMsg] = useState("");
   const { currentUser } = useAuth();
@@ -57,7 +58,8 @@ export default function Staff() {
   const isAdmin = true; // All authenticated app users can access Staff management
 
   const load = () =>
-    base44.entities.User.list().then((d) => { setUsers(d); setLoading(false); });
+    Promise.all([base44.entities.User.list(), base44.entities.Farm.list()])
+      .then(([u, f]) => { setUsers(u); setFarms(f); setLoading(false); });
 
   useEffect(() => { load(); }, []);
 
@@ -68,7 +70,7 @@ export default function Staff() {
     try {
       await base44.users.inviteUser(form.email, form.role);
       setInviteMsg(`Invitation sent to ${form.email}`);
-      setForm({ email: "", role: "supervisor" });
+      setForm({ email: "", role: "supervisor", farm_id: "" });
       setTimeout(() => { setModalOpen(false); setInviteMsg(""); load(); }, 1500);
     } catch (e) {
       setInviteMsg("Failed to send invite: " + e.message);
@@ -87,9 +89,25 @@ export default function Staff() {
     supervisor: "bg-amber-50 text-amber-700 border border-amber-200",
   };
 
+  const farmName = id => farms.find(f => f.id === id)?.name || "—";
+
   const columns = [
     { key: "full_name", label: "Name" },
     { key: "email", label: "Email" },
+    {
+      key: "farm_id", label: "Assigned Farm", render: (v, row) =>
+        row.id !== currentUser?.id ? (
+          <Select value={v || "__none__"} onValueChange={val => base44.entities.User.update(row.id, { farm_id: val === "__none__" ? "" : val }).then(load)}>
+            <SelectTrigger className="h-7 text-xs w-36">
+              <SelectValue placeholder="No farm" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__none__">No farm</SelectItem>
+              {farms.map(f => <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        ) : <span className="text-sm">{farmName(v)}</span>,
+    },
     {
       key: "role", label: "Role", render: (v, row) =>
         isAdmin && row.id !== currentUser?.id ? (
@@ -155,6 +173,16 @@ export default function Staff() {
               <SelectContent>
                 <SelectItem value="manager">Manager</SelectItem>
                 <SelectItem value="supervisor">Supervisor</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>Assigned Farm</Label>
+            <Select value={form.farm_id || "__none__"} onValueChange={v => setForm(p => ({ ...p, farm_id: v === "__none__" ? "" : v }))}>
+              <SelectTrigger className="mt-1"><SelectValue placeholder="No specific farm" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__none__">No specific farm</SelectItem>
+                {farms.map(f => <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

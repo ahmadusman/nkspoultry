@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import usePullToRefresh from "../hooks/usePullToRefresh";
 import { base44 } from "@/api/base44Client";
+import MobileSelect from "../components/MobileSelect";
 import PageHeader from "../components/PageHeader";
 import DataTable from "../components/DataTable";
 import FormModal from "../components/FormModal";
@@ -25,14 +27,15 @@ export default function DailyLogs() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(empty);
 
-  const load = () => Promise.all([
+  const load = useCallback(() => Promise.all([
     base44.entities.DailyLog.list("-log_date", 100),
     base44.entities.Flock.filter({ status: "active" }),
     base44.entities.Farm.list(),
     base44.entities.House.list(),
-  ]).then(([l, fl, f, h]) => { setLogs(l); setFlocks(fl); setFarms(f); setHouses(h); setLoading(false); });
+  ]).then(([l, fl, f, h]) => { setLogs(l); setFlocks(fl); setFarms(f); setHouses(h); setLoading(false); }), []);
 
-  useEffect(() => { load(); }, []);
+  const pulling = usePullToRefresh(load);
+  useEffect(() => { load(); }, [load]);
 
   const openAdd = () => { setForm(empty); setEditing(null); setModalOpen(true); };
   const openEdit = (row) => { setForm(row); setEditing(row.id); setModalOpen(true); };
@@ -120,6 +123,7 @@ export default function DailyLogs() {
 
   return (
     <div className="p-6">
+      {pulling && <div className="flex items-center justify-center py-3"><div className="w-5 h-5 border-2 border-border border-t-primary rounded-full animate-spin" /><span className="ml-2 text-xs text-muted-foreground">Refreshing...</span></div>}
       <PageHeader title="Daily Logs" subtitle="Record daily flock performance" actions={<Button size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1" />Add Log</Button>} />
       <DataTable columns={columns} data={logs} searchKey="log_date" />
 
@@ -127,10 +131,13 @@ export default function DailyLogs() {
         <div className="grid grid-cols-2 gap-4 mt-2">
           <div className="col-span-2">
             <Label>Flock *</Label>
-            <Select value={form.flock_id} onValueChange={onFlockChange}>
-              <SelectTrigger className="mt-1"><SelectValue placeholder="Select active flock" /></SelectTrigger>
-              <SelectContent>{flocks.map(f => <SelectItem key={f.id} value={f.id}>{f.batch_number} — {f.breed} ({farmName(f.farm_id)})</SelectItem>)}</SelectContent>
-            </Select>
+            <MobileSelect
+              className="mt-1"
+              value={form.flock_id}
+              onValueChange={onFlockChange}
+              placeholder="Select active flock"
+              options={flocks.map(f => ({ value: f.id, label: `${f.batch_number} — ${f.breed} (${farmName(f.farm_id)})` }))}
+            />
           </div>
           <div>
             <Label>Log Date *</Label>

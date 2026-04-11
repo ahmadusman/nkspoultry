@@ -4,7 +4,8 @@ import { ChevronLeft } from "lucide-react";
 export default function PageHeader({ title, subtitle, actions }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const showBack = location.pathname !== "/";
+  const ROOT_TABS = ["/", "/flocks", "/sales"];
+  const showBack = !ROOT_TABS.includes(location.pathname);
 
   return (
     <div className="flex items-start justify-between mb-6">

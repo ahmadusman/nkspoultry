@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import usePullToRefresh from "../hooks/usePullToRefresh";
 import { base44 } from "@/api/base44Client";
+import MobileSelect from "../components/MobileSelect";
 import PageHeader from "../components/PageHeader";
 import DataTable from "../components/DataTable";
 import StatusBadge from "../components/StatusBadge";
@@ -26,13 +28,14 @@ export default function Sales() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(empty);
 
-  const load = () => Promise.all([
+  const load = useCallback(() => Promise.all([
     base44.entities.Sale.list("-sale_date"),
     base44.entities.Flock.list(),
     base44.entities.Farm.list(),
-  ]).then(([s, fl, f]) => { setSales(s); setFlocks(fl); setFarms(f); setLoading(false); });
+  ]).then(([s, fl, f]) => { setSales(s); setFlocks(fl); setFarms(f); setLoading(false); }), []);
 
-  useEffect(() => { load(); }, []);
+  const pulling = usePullToRefresh(load);
+  useEffect(() => { load(); }, [load]);
 
   const openAdd = () => { setForm(empty); setEditing(null); setModalOpen(true); };
   const openEdit = (row) => { setForm(row); setEditing(row.id); setModalOpen(true); };
@@ -101,6 +104,7 @@ export default function Sales() {
 
   return (
     <div className="p-6">
+      {pulling && <div className="flex items-center justify-center py-3"><div className="w-5 h-5 border-2 border-border border-t-primary rounded-full animate-spin" /><span className="ml-2 text-xs text-muted-foreground">Refreshing...</span></div>}
       <PageHeader title="Sales" subtitle="Bird, egg, and manure sales management" actions={<Button size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1" />Record Sale</Button>} />
 
       <div className="grid grid-cols-3 gap-4 mb-6">
@@ -124,17 +128,11 @@ export default function Sales() {
         <div className="grid grid-cols-2 gap-4 mt-2">
           <div>
             <Label>Farm *</Label>
-            <Select value={form.farm_id} onValueChange={v => set("farm_id", v)}>
-              <SelectTrigger className="mt-1"><SelectValue placeholder="Select farm" /></SelectTrigger>
-              <SelectContent>{farms.map(f => <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>)}</SelectContent>
-            </Select>
+            <MobileSelect className="mt-1" value={form.farm_id} onValueChange={v => set("farm_id", v)} placeholder="Select farm" options={farms.map(f => ({ value: f.id, label: f.name }))} />
           </div>
           <div>
             <Label>Flock *</Label>
-            <Select value={form.flock_id} onValueChange={v => set("flock_id", v)}>
-              <SelectTrigger className="mt-1"><SelectValue placeholder="Select flock" /></SelectTrigger>
-              <SelectContent>{flocks.filter(f => !form.farm_id || f.farm_id === form.farm_id).map(f => <SelectItem key={f.id} value={f.id}>{f.batch_number}</SelectItem>)}</SelectContent>
-            </Select>
+            <MobileSelect className="mt-1" value={form.flock_id} onValueChange={v => set("flock_id", v)} placeholder="Select flock" options={flocks.filter(f => !form.farm_id || f.farm_id === form.farm_id).map(f => ({ value: f.id, label: f.batch_number }))} />
           </div>
           <div>
             <Label>Sale Date *</Label>
@@ -142,14 +140,7 @@ export default function Sales() {
           </div>
           <div>
             <Label>Sale Type *</Label>
-            <Select value={form.sale_type} onValueChange={v => set("sale_type", v)}>
-              <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {["birds_by_weight","birds_by_count","eggs","manure","other"].map(t => (
-                  <SelectItem key={t} value={t}>{t.replace(/_/g, " ")}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <MobileSelect className="mt-1" value={form.sale_type} onValueChange={v => set("sale_type", v)} placeholder="Sale type" options={["birds_by_weight","birds_by_count","eggs","manure","other"].map(t => ({ value: t, label: t.replace(/_/g, " ") }))} />
           </div>
           <div>
             <Label>Buyer Name</Label>
@@ -165,12 +156,7 @@ export default function Sales() {
           </div>
           <div>
             <Label>Unit</Label>
-            <Select value={form.unit} onValueChange={v => set("unit", v)}>
-              <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {["birds","kg","crates","tons"].map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <MobileSelect className="mt-1" value={form.unit} onValueChange={v => set("unit", v)} placeholder="Unit" options={["birds","kg","crates","tons"].map(u => ({ value: u, label: u }))} />
           </div>
           <div>
             <Label>Price Per Unit (PKR) *</Label>
@@ -182,14 +168,7 @@ export default function Sales() {
           </div>
           <div>
             <Label>Payment Status</Label>
-            <Select value={form.payment_status} onValueChange={v => set("payment_status", v)}>
-              <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="paid">Paid</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="partial">Partial</SelectItem>
-              </SelectContent>
-            </Select>
+            <MobileSelect className="mt-1" value={form.payment_status} onValueChange={v => set("payment_status", v)} placeholder="Payment status" options={[{value:"paid",label:"Paid"},{value:"pending",label:"Pending"},{value:"partial",label:"Partial"}]} />
           </div>
           <div>
             <Label>Amount Received (PKR)</Label>

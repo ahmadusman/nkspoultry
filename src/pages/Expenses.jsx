@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import usePullToRefresh from "../hooks/usePullToRefresh";
 import { base44 } from "@/api/base44Client";
+import MobileSelect from "../components/MobileSelect";
 import PageHeader from "../components/PageHeader";
 import DataTable from "../components/DataTable";
 import StatusBadge from "../components/StatusBadge";
@@ -28,13 +30,14 @@ export default function Expenses() {
   const [form, setForm] = useState(empty);
   const [filterFarm, setFilterFarm] = useState("all");
 
-  const load = () => Promise.all([
+  const load = useCallback(() => Promise.all([
     base44.entities.Expense.list("-expense_date"),
     base44.entities.Flock.list(),
     base44.entities.Farm.list(),
-  ]).then(([e, fl, f]) => { setExpenses(e); setFlocks(fl); setFarms(f); setLoading(false); });
+  ]).then(([e, fl, f]) => { setExpenses(e); setFlocks(fl); setFarms(f); setLoading(false); }), []);
 
-  useEffect(() => { load(); }, []);
+  const pulling = usePullToRefresh(load);
+  useEffect(() => { load(); }, [load]);
 
   const openAdd = () => { setForm(empty); setEditing(null); setModalOpen(true); };
   const openEdit = (row) => { setForm(row); setEditing(row.id); setModalOpen(true); };
@@ -83,17 +86,12 @@ export default function Expenses() {
 
   return (
     <div className="p-6">
+      {pulling && <div className="flex items-center justify-center py-3"><div className="w-5 h-5 border-2 border-border border-t-primary rounded-full animate-spin" /><span className="ml-2 text-xs text-muted-foreground">Refreshing...</span></div>}
       <PageHeader title="Expenses" subtitle="CAPEX and OPEX tracking" actions={<Button size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1" />Add Expense</Button>} />
 
       <div className="flex items-center gap-3 mb-4">
         <Label className="text-sm text-muted-foreground">Filter by farm:</Label>
-        <Select value={filterFarm} onValueChange={setFilterFarm}>
-          <SelectTrigger className="w-48 h-8"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Farms</SelectItem>
-            {farms.map(f => <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <MobileSelect className="w-48" value={filterFarm} onValueChange={setFilterFarm} placeholder="All Farms" options={[{value:"all",label:"All Farms"}, ...farms.map(f => ({value: f.id, label: f.name}))]} />
       </div>
 
       <div className="grid grid-cols-3 gap-4 mb-6">
@@ -117,20 +115,11 @@ export default function Expenses() {
         <div className="grid grid-cols-2 gap-4 mt-2">
           <div>
             <Label>Farm *</Label>
-            <Select value={form.farm_id} onValueChange={v => set("farm_id", v)}>
-              <SelectTrigger className="mt-1"><SelectValue placeholder="Select farm" /></SelectTrigger>
-              <SelectContent>{farms.map(f => <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>)}</SelectContent>
-            </Select>
+            <MobileSelect className="mt-1" value={form.farm_id} onValueChange={v => set("farm_id", v)} placeholder="Select farm" options={farms.map(f => ({value: f.id, label: f.name}))} />
           </div>
           <div>
             <Label>Flock (optional)</Label>
-            <Select value={form.flock_id} onValueChange={v => set("flock_id", v)}>
-              <SelectTrigger className="mt-1"><SelectValue placeholder="Select flock" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value={null}>None</SelectItem>
-                {flocks.filter(f => !form.farm_id || f.farm_id === form.farm_id).map(f => <SelectItem key={f.id} value={f.id}>{f.batch_number}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <MobileSelect className="mt-1" value={form.flock_id} onValueChange={v => set("flock_id", v)} placeholder="None" options={[{value:"",label:"None"}, ...flocks.filter(f => !form.farm_id || f.farm_id === form.farm_id).map(f => ({value: f.id, label: f.batch_number}))]} />
           </div>
           <div>
             <Label>Date *</Label>
@@ -138,22 +127,11 @@ export default function Expenses() {
           </div>
           <div>
             <Label>Type *</Label>
-            <Select value={form.expense_type} onValueChange={v => set("expense_type", v)}>
-              <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="capex">CAPEX (Capital)</SelectItem>
-                <SelectItem value="opex">OPEX (Operating)</SelectItem>
-              </SelectContent>
-            </Select>
+            <MobileSelect className="mt-1" value={form.expense_type} onValueChange={v => set("expense_type", v)} placeholder="Type" options={[{value:"capex",label:"CAPEX (Capital)"},{value:"opex",label:"OPEX (Operating)"}]} />
           </div>
           <div>
             <Label>Category *</Label>
-            <Select value={form.category} onValueChange={v => set("category", v)}>
-              <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {CATEGORIES.map(c => <SelectItem key={c} value={c} className="capitalize">{c.replace(/_/g, " ")}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <MobileSelect className="mt-1" value={form.category} onValueChange={v => set("category", v)} placeholder="Category" options={CATEGORIES.map(c => ({value: c, label: c.replace(/_/g, " ")}))} />
           </div>
           <div>
             <Label>Amount *</Label>

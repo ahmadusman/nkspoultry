@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import usePullToRefresh from "../hooks/usePullToRefresh";
 import { base44 } from "@/api/base44Client";
+import MobileSelect from "../components/MobileSelect";
 import PageHeader from "../components/PageHeader";
 import DataTable from "../components/DataTable";
 import StatusBadge from "../components/StatusBadge";
@@ -133,17 +134,11 @@ export default function Flocks() {
         <div className="grid grid-cols-2 gap-4 mt-2">
           <div>
             <Label>Farm *</Label>
-            <Select value={form.farm_id} onValueChange={v => set("farm_id", v)}>
-              <SelectTrigger className="mt-1"><SelectValue placeholder="Select farm" /></SelectTrigger>
-              <SelectContent>{farms.map(f => <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>)}</SelectContent>
-            </Select>
+            <MobileSelect className="mt-1" value={form.farm_id} onValueChange={v => set("farm_id", v)} placeholder="Select farm" options={farms.map(f => ({value: f.id, label: f.name}))} />
           </div>
           <div>
             <Label>House *</Label>
-            <Select value={form.house_id} onValueChange={v => set("house_id", v)}>
-              <SelectTrigger className="mt-1"><SelectValue placeholder="Select house" /></SelectTrigger>
-              <SelectContent>{filteredHouses.map(h => <SelectItem key={h.id} value={h.id}>{h.name}</SelectItem>)}</SelectContent>
-            </Select>
+            <MobileSelect className="mt-1" value={form.house_id} onValueChange={v => set("house_id", v)} placeholder="Select house" options={filteredHouses.map(h => ({value: h.id, label: h.name}))} />
           </div>
           <div>
             <Label>Batch Number *</Label>
@@ -151,13 +146,7 @@ export default function Flocks() {
           </div>
           <div>
             <Label>Flock Type *</Label>
-            <Select value={form.flock_type} onValueChange={v => set("flock_type", v)}>
-              <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="broiler">Broiler</SelectItem>
-                <SelectItem value="layer">Layer</SelectItem>
-              </SelectContent>
-            </Select>
+            <MobileSelect className="mt-1" value={form.flock_type} onValueChange={v => set("flock_type", v)} placeholder="Flock type" options={[{value:"broiler",label:"Broiler"},{value:"layer",label:"Layer"}]} />
           </div>
           <div>
             <Label>Breed *</Label>
@@ -193,14 +182,7 @@ export default function Flocks() {
           </div>
           <div>
             <Label>Status</Label>
-            <Select value={form.status} onValueChange={v => set("status", v)}>
-              <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="sold">Sold</SelectItem>
-                <SelectItem value="closed">Closed</SelectItem>
-              </SelectContent>
-            </Select>
+            <MobileSelect className="mt-1" value={form.status} onValueChange={v => set("status", v)} placeholder="Status" options={[{value:"active",label:"Active"},{value:"sold",label:"Sold"},{value:"closed",label:"Closed"}]} />
           </div>
           <div>
             <Label>Purchase Cost (PKR)</Label>

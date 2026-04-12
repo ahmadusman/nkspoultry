@@ -10,6 +10,7 @@ import FormModal from "../components/FormModal";
 import StatusBadge from "../components/StatusBadge";
 import DataTable from "../components/DataTable";
 import { Plus, ShieldCheck, Users } from "lucide-react";
+import { useFarmAccess } from "../hooks/useFarmAccess";
 
 const ROLE_PERMISSIONS = {
   admin: {
@@ -56,6 +57,8 @@ export default function Staff() {
   const { currentUser } = useAuth();
 
   const isAdmin = true; // All authenticated app users can access Staff management
+  const { assignedFarmId } = useFarmAccess();
+  const visibleUsers = assignedFarmId ? users.filter(u => u.farm_id === assignedFarmId || u.id === currentUser?.id) : users;
 
   const load = () =>
     Promise.all([base44.entities.User.list(), base44.entities.Farm.list()])
@@ -151,7 +154,7 @@ export default function Staff() {
         }
       />
 
-      <DataTable columns={columns} data={users} searchKey="email" />
+      <DataTable columns={columns} data={visibleUsers} searchKey="email" />
 
       {/* Invite Modal */}
       <FormModal open={modalOpen} onClose={setModalOpen} title="Invite Staff Member">

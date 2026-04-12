@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Pencil, Trash2 } from "lucide-react";
+import { useFarmAccess } from "../hooks/useFarmAccess";
 
 const empty = {
   flock_id: "", farm_id: "", house_id: "", log_date: new Date().toISOString().split("T")[0],
@@ -34,6 +35,7 @@ export default function DailyLogs() {
     base44.entities.House.list(),
   ]).then(([l, fl, f, h]) => { setLogs(l); setFlocks(fl); setFarms(f); setHouses(h); setLoading(false); }), []);
 
+  const { assignedFarmId } = useFarmAccess();
   const pulling = usePullToRefresh(load);
   useEffect(() => { load(); }, [load]);
 
@@ -125,7 +127,7 @@ export default function DailyLogs() {
     <div className="p-6">
       {pulling && <div className="flex items-center justify-center py-3"><div className="w-5 h-5 border-2 border-border border-t-primary rounded-full animate-spin" /><span className="ml-2 text-xs text-muted-foreground">Refreshing...</span></div>}
       <PageHeader title="Daily Logs" subtitle="Record daily flock performance" actions={<Button size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1" />Add Log</Button>} />
-      <DataTable columns={columns} data={logs} searchKey="log_date" />
+      <DataTable columns={columns} data={assignedFarmId ? logs.filter(l => l.farm_id === assignedFarmId) : logs} searchKey="log_date" />
 
       <FormModal open={modalOpen} onClose={setModalOpen} title={editing ? "Edit Daily Log" : "Add Daily Log"}>
         <div className="grid grid-cols-2 gap-4 mt-2">
@@ -136,7 +138,7 @@ export default function DailyLogs() {
               value={form.flock_id}
               onValueChange={onFlockChange}
               placeholder="Select active flock"
-              options={flocks.map(f => ({ value: f.id, label: `${f.batch_number} — ${f.breed} (${farmName(f.farm_id)})` }))}
+              options={(assignedFarmId ? flocks.filter(f => f.farm_id === assignedFarmId) : flocks).map(f => ({ value: f.id, label: `${f.batch_number} - ${f.breed} (${farmName(f.farm_id)})` }))} — ${f.breed} (${farmName(f.farm_id)})` }))} — ${f.breed} (${farmName(f.farm_id)})` }))}
             />
           </div>
           <div>

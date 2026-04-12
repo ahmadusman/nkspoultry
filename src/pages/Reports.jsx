@@ -8,6 +8,7 @@ import {
   LineChart, Line, PieChart, Pie, Cell, Legend
 } from "recharts";
 import { TrendingUp, TrendingDown, DollarSign, Bird, Percent } from "lucide-react";
+import { useFarmAccess } from "../hooks/useFarmAccess";
 
 const COLORS = ["#2d9e6b", "#3b82f6", "#f59e0b", "#8b5cf6", "#ef4444", "#06b6d4", "#10b981", "#f97316"];
 
@@ -20,6 +21,8 @@ export default function Reports() {
   const [loading, setLoading] = useState(true);
   const [filterFarm, setFilterFarm] = useState("all");
   const [filterFlock, setFilterFlock] = useState("all");
+  const { assignedFarmId } = useFarmAccess();
+  useEffect(() => { if (assignedFarmId) setFilterFarm(assignedFarmId); }, [assignedFarmId]);
 
   useEffect(() => {
     Promise.all([
@@ -116,7 +119,7 @@ export default function Reports() {
             <SelectTrigger className="w-40 h-8"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Farms</SelectItem>
-              {farms.map(f => <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>)}
+              {(assignedFarmId ? farms.filter(f => f.id === assignedFarmId) : farms).map(f => <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>

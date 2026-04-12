@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Pencil, Trash2, AlertTriangle, ShieldAlert } from "lucide-react";
+import { useFarmAccess } from "../hooks/useFarmAccess";
 
 const empty = {
   farm_id: "", product_name: "", category: "vaccine", unit: "doses",
@@ -29,6 +30,7 @@ export default function MedInventory() {
     base44.entities.Farm.list(),
   ]).then(([i, f]) => { setItems(i); setFarms(f); setLoading(false); });
 
+  const { assignedFarmId } = useFarmAccess();
   useEffect(() => { load(); }, []);
 
   const openAdd = () => { setForm(empty); setEditing(null); setModalOpen(true); };
@@ -104,7 +106,7 @@ export default function MedInventory() {
         )}
       </div>
 
-      <DataTable columns={columns} data={items} searchKey="product_name" />
+      <DataTable columns={columns} data={assignedFarmId ? items.filter(i => i.farm_id === assignedFarmId) : items} searchKey="product_name" />
 
       <FormModal open={modalOpen} onClose={setModalOpen} title={editing ? "Edit Item" : "Add Medical Item"}>
         <div className="grid grid-cols-2 gap-4 mt-2">

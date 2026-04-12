@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Pencil, Trash2 } from "lucide-react";
+import { useFarmAccess } from "../hooks/useFarmAccess";
 
 const empty = {
   farm_id: "", house_id: "", batch_number: "", breed: "", flock_type: "broiler",
@@ -34,6 +35,7 @@ export default function Flocks() {
     base44.entities.House.list(),
   ]).then(([fl, f, h]) => { setFlocks(fl); setFarms(f); setHouses(h); setLoading(false); }), []);
 
+  const { assignedFarmId } = useFarmAccess();
   const pulling = usePullToRefresh(load);
 
   useEffect(() => { load(); }, [load]);
@@ -128,7 +130,7 @@ export default function Flocks() {
         subtitle={`${flocks.filter(f => f.status === "active").length} active flock(s)`}
         actions={<Button size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1" />Add Flock</Button>}
       />
-      <DataTable columns={columns} data={flocks} searchKey="batch_number" />
+      <DataTable columns={columns} data={assignedFarmId ? flocks.filter(f => f.farm_id === assignedFarmId) : flocks} searchKey="batch_number" />
 
       <FormModal open={modalOpen} onClose={setModalOpen} title={editing ? "Edit Flock" : "Register New Flock"}>
         <div className="grid grid-cols-2 gap-4 mt-2">

@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Pencil, Trash2 } from "lucide-react";
+import { useFarmAccess } from "../hooks/useFarmAccess";
 
 const empty = { farm_id: "", name: "", house_type: "broiler", capacity: "", area_sqft: "", ventilation_type: "tunnel", status: "empty", notes: "" };
 
@@ -22,6 +23,7 @@ export default function Houses() {
   const [form, setForm] = useState(empty);
   const { currentUser } = useAuth();
   const isOwner = ["admin", "user"].includes(currentUser?.role);
+  const { assignedFarmId } = useFarmAccess();
 
   const load = () => Promise.all([
     base44.entities.House.list(),
@@ -76,7 +78,7 @@ export default function Houses() {
         subtitle={`${houses.length} poultry house(s)`}
         actions={<Button size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1" />Add House</Button>}
       />
-      <DataTable columns={columns} data={houses} searchKey="name" />
+      <DataTable columns={columns} data={assignedFarmId ? houses.filter(h => h.farm_id === assignedFarmId) : houses} searchKey="name" />
 
       <FormModal open={modalOpen} onClose={setModalOpen} title={editing ? "Edit House" : "Add House"}>
         <div className="grid grid-cols-2 gap-4 mt-2">

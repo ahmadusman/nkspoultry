@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Pencil, Trash2, AlertTriangle } from "lucide-react";
+import { useFarmAccess } from "../hooks/useFarmAccess";
 
 const empty = {
   flock_id: "", farm_id: "", vaccine_name: "", disease_target: "",
@@ -32,6 +33,7 @@ export default function Vaccinations() {
     base44.entities.Farm.list(),
   ]).then(([r, fl, f]) => { setRecords(r); setFlocks(fl); setFarms(f); setLoading(false); });
 
+  const { assignedFarmId } = useFarmAccess();
   useEffect(() => { load(); }, []);
 
   const openAdd = () => { setForm(empty); setEditing(null); setModalOpen(true); };
@@ -104,7 +106,7 @@ export default function Vaccinations() {
         </div>
       )}
 
-      <DataTable columns={columns} data={records} searchKey="vaccine_name" />
+      <DataTable columns={columns} data={assignedFarmId ? records.filter(r => r.farm_id === assignedFarmId) : records} searchKey="vaccine_name" />
 
       <FormModal open={modalOpen} onClose={setModalOpen} title={editing ? "Edit Vaccination" : "Schedule Vaccination"}>
         <div className="grid grid-cols-2 gap-4 mt-2">
@@ -112,7 +114,7 @@ export default function Vaccinations() {
             <Label>Flock *</Label>
             <Select value={form.flock_id} onValueChange={onFlockChange}>
               <SelectTrigger className="mt-1"><SelectValue placeholder="Select flock" /></SelectTrigger>
-              <SelectContent>{flocks.map(f => <SelectItem key={f.id} value={f.id}>{f.batch_number}</SelectItem>)}</SelectContent>
+              <SelectContent>{(assignedFarmId ? flocks.filter(f => f.farm_id === assignedFarmId) : flocks).map(f => <SelectItem key={f.id} value={f.id}>{f.batch_number}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div>

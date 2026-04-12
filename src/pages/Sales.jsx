@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Pencil, Trash2 } from "lucide-react";
+import { useFarmAccess } from "../hooks/useFarmAccess";
 
 const empty = {
   farm_id: "", flock_id: "", sale_date: new Date().toISOString().split("T")[0],
@@ -34,6 +35,7 @@ export default function Sales() {
     base44.entities.Farm.list(),
   ]).then(([s, fl, f]) => { setSales(s); setFlocks(fl); setFarms(f); setLoading(false); }), []);
 
+  const { assignedFarmId } = useFarmAccess();
   const pulling = usePullToRefresh(load);
   useEffect(() => { load(); }, [load]);
 
@@ -122,7 +124,7 @@ export default function Sales() {
         </div>
       </div>
 
-      <DataTable columns={columns} data={sales} searchKey="buyer_name" />
+      <DataTable columns={columns} data={assignedFarmId ? sales.filter(s => s.farm_id === assignedFarmId) : sales} searchKey="buyer_name" />
 
       <FormModal open={modalOpen} onClose={setModalOpen} title={editing ? "Edit Sale" : "Record Sale"}>
         <div className="grid grid-cols-2 gap-4 mt-2">

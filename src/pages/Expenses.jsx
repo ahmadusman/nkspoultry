@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Pencil, Trash2 } from "lucide-react";
+import { useFarmAccess } from "../hooks/useFarmAccess";
 
 const empty = {
   farm_id: "", flock_id: "", expense_date: new Date().toISOString().split("T")[0],
@@ -36,6 +37,7 @@ export default function Expenses() {
     base44.entities.Farm.list(),
   ]).then(([e, fl, f]) => { setExpenses(e); setFlocks(fl); setFarms(f); setLoading(false); }), []);
 
+  const { assignedFarmId } = useFarmAccess();
   const pulling = usePullToRefresh(load);
   useEffect(() => { load(); }, [load]);
 
@@ -59,7 +61,8 @@ export default function Expenses() {
   const set = (k, v) => setForm(p => ({ ...p, [k]: v }));
   const farmName = id => farms.find(f => f.id === id)?.name || "—";
 
-  const filtered = filterFarm === "all" ? expenses : expenses.filter(e => e.farm_id === filterFarm);
+  const activeFarmFilter = assignedFarmId || (filterFarm !== "all" ? filterFarm : null);
+  const filtered = activeFarmFilter ? expenses.filter(e => e.farm_id === activeFarmFilter) : expenses;
   const totalCapex = filtered.filter(e => e.expense_type === "capex").reduce((s, e) => s + (e.amount || 0), 0);
   const totalOpex = filtered.filter(e => e.expense_type === "opex").reduce((s, e) => s + (e.amount || 0), 0);
   const total = totalCapex + totalOpex;

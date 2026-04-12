@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Pencil, Trash2 } from "lucide-react";
+import { useFarmAccess } from "../hooks/useFarmAccess";
 
 const empty = { name: "", location: "", address: "", manager_email: "", total_area_sqft: "", status: "active", notes: "" };
 
@@ -22,6 +23,7 @@ export default function Farms() {
   const { currentUser } = useAuth();
 
   const isOwner = ["admin", "user"].includes(currentUser?.role);
+  const { assignedFarmId } = useFarmAccess();
 
   const load = () => base44.entities.Farm.list().then(d => { setFarms(d); setLoading(false); });
   useEffect(() => { load(); }, []);
@@ -77,7 +79,7 @@ export default function Farms() {
         subtitle={`${farms.length} farm(s) under management`}
         actions={<Button size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1" />Add Farm</Button>}
       />
-      <DataTable columns={columns} data={farms} searchKey="name" />
+      <DataTable columns={columns} data={assignedFarmId ? farms.filter(f => f.id === assignedFarmId) : farms} searchKey="name" />
 
       <FormModal open={modalOpen} onClose={setModalOpen} title={editing ? "Edit Farm" : "Add Farm"}>
         <div className="grid grid-cols-2 gap-4 mt-2">

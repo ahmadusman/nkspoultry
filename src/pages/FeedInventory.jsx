@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Pencil, Trash2, AlertTriangle } from "lucide-react";
+import { useFarmAccess } from "../hooks/useFarmAccess";
 
 const empty = {
   farm_id: "", feed_type: "starter", product_name: "", quantity_kg: "",
@@ -28,6 +29,7 @@ export default function FeedInventory() {
     base44.entities.Farm.list(),
   ]).then(([i, f]) => { setItems(i); setFarms(f); setLoading(false); });
 
+  const { assignedFarmId } = useFarmAccess();
   useEffect(() => { load(); }, []);
 
   const openAdd = () => { setForm(empty); setEditing(null); setModalOpen(true); };
@@ -99,7 +101,7 @@ export default function FeedInventory() {
         </div>
       )}
 
-      <DataTable columns={columns} data={items} searchKey="product_name" />
+      <DataTable columns={columns} data={assignedFarmId ? items.filter(i => i.farm_id === assignedFarmId) : items} searchKey="product_name" />
 
       <FormModal open={modalOpen} onClose={setModalOpen} title={editing ? "Edit Feed Entry" : "Add Feed Entry"}>
         <div className="grid grid-cols-2 gap-4 mt-2">

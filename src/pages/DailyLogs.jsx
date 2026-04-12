@@ -138,7 +138,7 @@ export default function DailyLogs() {
               value={form.flock_id}
               onValueChange={onFlockChange}
               placeholder="Select active flock"
-              options={(assignedFarmId ? flocks.filter(f => f.farm_id === assignedFarmId) : flocks).map(f => ({ value: f.id, label: `${f.batch_number} - ${f.breed} (${farmName(f.farm_id)})` }))} — ${f.breed} (${farmName(f.farm_id)})` }))} — ${f.breed} (${farmName(f.farm_id)})` }))}
+              options={(assignedFarmId ? flocks.filter(f => f.farm_id === assignedFarmId) : flocks).map(f => ({ value: f.id, label: `${f.batch_number} - ${f.breed} (${farmName(f.farm_id)})` }))}
             />
           </div>
           <div>

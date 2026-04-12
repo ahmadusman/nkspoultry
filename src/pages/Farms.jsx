@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { useFarmAccess } from "../hooks/useFarmAccess";
 
-const empty = { name: "", location: "", address: "", manager_email: "", total_area_sqft: "", status: "active", notes: "" };
+const empty = { name: "", location: "", address: "", manager_email: "", sub_admin_email: "", total_area_sqft: "", status: "active", notes: "" };
 
 export default function Farms() {
   const [farms, setFarms] = useState([]);
@@ -32,7 +32,8 @@ export default function Farms() {
   const openEdit = (row) => { setForm(row); setEditing(row.id); setModalOpen(true); };
 
   const save = async () => {
-    const data = { ...form, total_area_sqft: form.total_area_sqft ? Number(form.total_area_sqft) : undefined };
+    const { sub_admin_email, ...farmFields } = form;
+    const data = { ...farmFields, total_area_sqft: farmFields.total_area_sqft ? Number(farmFields.total_area_sqft) : undefined };
     setModalOpen(false);
     if (editing) {
       setFarms(prev => prev.map(f => f.id === editing ? { ...f, ...data } : f));
@@ -40,7 +41,20 @@ export default function Farms() {
     } else {
       const tmp = { ...data, id: `tmp-${Date.now()}` };
       setFarms(prev => [tmp, ...prev]);
-      await base44.entities.Farm.create(data);
+      const created = await base44.entities.Farm.create(data);
+      if (sub_admin_email) {
+        try {
+          await base44.users.inviteUser(sub_admin_email, "user");
+          // Try to find and assign the user to this farm
+          const users = await base44.entities.User.list();
+          const invited = users.find(u => u.email === sub_admin_email);
+          if (invited) {
+            await base44.entities.User.update(invited.id, { farm_id: created.id, role: "manager" });
+          }
+        } catch (e) {
+          // Invitation may already exist, ignore
+        }
+      }
     }
     load();
   };
@@ -102,6 +116,10 @@ export default function Farms() {
           <div>
             <Label>Manager Email</Label>
             <Input type="email" value={form.manager_email} onChange={e => set("manager_email", e.target.value)} className="mt-1" />
+          </div>
+          <div>
+            <Label>Sub-Admin Email <span className="text-muted-foreground text-xs">(invite as Manager)</span></Label>
+            <Input type="email" value={form.sub_admin_email} onChange={e => set("sub_admin_email", e.target.value)} className="mt-1" placeholder="Enter email to invite" />
           </div>
           <div>
             <Label>Status</Label>

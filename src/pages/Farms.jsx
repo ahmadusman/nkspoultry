@@ -9,11 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Pencil, Trash2, DollarSign, CheckCircle, Home } from "lucide-react";
-import { useState as useModalState } from "react";
+import { Plus, Pencil, Trash2, DollarSign, CheckCircle, MapPin } from "lucide-react";
+import MapPicker from "../components/MapPicker";
 import { useFarmAccess } from "../hooks/useFarmAccess";
 
-const empty = { name: "", location: "", address: "", manager_email: "", sub_admin_email: "", total_area_sqft: "", ownership_type: "owned", landlord_name: "", landlord_phone: "", monthly_rent: "", rent_period: "monthly", rent_due_day: "1", status: "active", notes: "" };
+const empty = { name: "", location: "", address: "", latitude: "", longitude: "", manager_email: "", sub_admin_email: "", total_area_sqft: "", ownership_type: "owned", landlord_name: "", landlord_phone: "", monthly_rent: "", rent_period: "monthly", rent_due_day: "1", status: "active", notes: "" };
 
 export default function Farms() {
   const [farms, setFarms] = useState([]);
@@ -98,7 +98,12 @@ export default function Farms() {
 
   const columns = [
     { key: "name", label: "Farm Name" },
-    { key: "location", label: "Location" },
+    { key: "location", label: "Location", render: (v, row) => (
+      <div className="flex flex-col gap-0.5">
+        <span>{v || "—"}</span>
+        {row.latitude && row.longitude && <span className="text-xs text-muted-foreground flex items-center gap-1"><MapPin className="w-3 h-3" />{parseFloat(row.latitude).toFixed(4)}, {parseFloat(row.longitude).toFixed(4)}</span>}
+      </div>
+    ) },
     { key: "manager_email", label: "Manager" },
     { key: "total_area_sqft", label: "Area (sqft)", render: v => v ? v.toLocaleString() : "—" },
     {
@@ -165,6 +170,16 @@ export default function Farms() {
           <div className="col-span-2">
             <Label>Full Address</Label>
             <Input value={form.address} onChange={e => set("address", e.target.value)} className="mt-1" />
+          </div>
+          <div className="col-span-2">
+            <Label>Farm Location on Map</Label>
+            <div className="mt-1">
+              <MapPicker
+                lat={form.latitude}
+                lng={form.longitude}
+                onChange={(lat, lng) => setForm(p => ({ ...p, latitude: lat, longitude: lng }))}
+              />
+            </div>
           </div>
           <div className="col-span-2">
             <Label>Ownership Type</Label>

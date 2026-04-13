@@ -14,6 +14,14 @@
       "type": "string",
       "title": "Full Address"
     },
+    "latitude": {
+      "type": "number",
+      "title": "Latitude"
+    },
+    "longitude": {
+      "type": "number",
+      "title": "Longitude"
+    },
     "manager_email": {
       "type": "string",
       "title": "Manager Email"

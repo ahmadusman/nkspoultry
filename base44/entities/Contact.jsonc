@@ -48,6 +48,11 @@
       ],
       "title": "Category"
     },
+    "avg_payment_days": {
+      "type": "number",
+      "title": "Avg Payment Delay (days)",
+      "description": "0 = upfront, >7 = amber, >30 = red"
+    },
     "status": {
       "type": "string",
       "enum": [

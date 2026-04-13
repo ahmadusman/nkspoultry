@@ -1,0 +1,69 @@
+{
+  "name": "Contact",
+  "type": "object",
+  "properties": {
+    "contact_type": {
+      "type": "string",
+      "enum": [
+        "supplier",
+        "buyer"
+      ],
+      "title": "Type"
+    },
+    "name": {
+      "type": "string",
+      "title": "Name"
+    },
+    "company": {
+      "type": "string",
+      "title": "Company / Business Name"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone Number"
+    },
+    "email": {
+      "type": "string",
+      "title": "Email"
+    },
+    "address": {
+      "type": "string",
+      "title": "Address"
+    },
+    "city": {
+      "type": "string",
+      "title": "City"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "feed",
+        "medicine",
+        "chicks",
+        "equipment",
+        "transport",
+        "birds",
+        "eggs",
+        "other"
+      ],
+      "title": "Category"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive"
+      ],
+      "title": "Status",
+      "default": "active"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "contact_type",
+    "name"
+  ]
+}

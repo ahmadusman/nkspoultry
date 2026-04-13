@@ -7,7 +7,7 @@ import { useState } from "react";
 import {
   LayoutDashboard, Building2, Home, Bird, BookOpen, Syringe,
   Package, ShoppingCart, DollarSign, BarChart3,
-  Menu, X, Bell, User, LogOut, Users, MoreHorizontal, ChevronRight
+  Menu, X, Bell, User, LogOut, Users, MoreHorizontal, ChevronRight, BookUser
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
@@ -25,6 +25,7 @@ const navItems = [
   { label: "Expenses", icon: DollarSign, path: "/expenses" },
   { label: "Reports", icon: BarChart3, path: "/reports" },
   { label: "Staff", icon: Users, path: "/staff" },
+  { label: "Contacts", icon: BookUser, path: "/contacts" },
 ];
 
 const moreNavItems = [
@@ -39,6 +40,7 @@ const moreNavItems = [
   { label: "Expenses", icon: DollarSign, path: "/expenses" },
   { label: "Reports", icon: BarChart3, path: "/reports" },
   { label: "Staff", icon: Users, path: "/staff" },
+  { label: "Contacts", icon: BookUser, path: "/contacts" },
   { label: "Profile", icon: User, path: "/profile" },
 ];
 

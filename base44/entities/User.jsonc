@@ -12,6 +12,29 @@
       "title": "Role",
       "default": "supervisor"
     },
+    "joining_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Joining Date"
+    },
+    "monthly_salary": {
+      "type": "number",
+      "title": "Monthly Salary"
+    },
+    "salary_status": {
+      "type": "string",
+      "enum": [
+        "paid",
+        "unpaid"
+      ],
+      "title": "Salary Status",
+      "default": "unpaid"
+    },
+    "last_paid_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Last Paid Date"
+    },
     "farm_id": {
       "type": "string",
       "title": "Assigned Farm"

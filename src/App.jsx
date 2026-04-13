@@ -21,6 +21,7 @@ import Staff from './pages/Staff';
 import ThemeProvider from './components/ThemeProvider';
 import ProfileSettings from './pages/ProfileSettings';
 import Suppliers from './pages/Suppliers';
+import HR from './pages/HR';
 import Buyers from './pages/Buyers';
 
 const AuthenticatedApp = () => {
@@ -60,6 +61,7 @@ const AuthenticatedApp = () => {
         <Route path="/staff" element={<Staff />} />
         <Route path="/profile" element={<ProfileSettings />} />
         <Route path="/suppliers" element={<Suppliers />} />
+        <Route path="/hr" element={<HR />} />
         <Route path="/buyers" element={<Buyers />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />

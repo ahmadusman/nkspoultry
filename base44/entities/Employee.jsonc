@@ -1,0 +1,85 @@
+{
+  "name": "Employee",
+  "type": "object",
+  "properties": {
+    "farm_id": {
+      "type": "string",
+      "title": "Farm"
+    },
+    "full_name": {
+      "type": "string",
+      "title": "Full Name"
+    },
+    "cnic": {
+      "type": "string",
+      "title": "CNIC / ID Number"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone Number"
+    },
+    "address": {
+      "type": "string",
+      "title": "Address"
+    },
+    "designation": {
+      "type": "string",
+      "enum": [
+        "labour",
+        "driver",
+        "cleaner",
+        "caretaker",
+        "watchman",
+        "technician",
+        "other"
+      ],
+      "title": "Designation"
+    },
+    "joining_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Joining Date"
+    },
+    "monthly_salary": {
+      "type": "number",
+      "title": "Monthly Salary (PKR)"
+    },
+    "salary_status": {
+      "type": "string",
+      "enum": [
+        "paid",
+        "unpaid"
+      ],
+      "title": "Salary Status",
+      "default": "unpaid"
+    },
+    "last_paid_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Last Paid Date"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive",
+        "terminated"
+      ],
+      "title": "Employment Status",
+      "default": "active"
+    },
+    "emergency_contact": {
+      "type": "string",
+      "title": "Emergency Contact"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "farm_id",
+    "full_name",
+    "designation"
+  ]
+}

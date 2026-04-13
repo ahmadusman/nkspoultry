@@ -41,7 +41,7 @@ export default function Farms() {
     await base44.entities.Expense.create({
       farm_id: rentFarm.id,
       expense_date: today,
-      category: "infrastructure",
+      category: "rent",
       expense_type: "opex",
       description: `Monthly Rent - ${rentFarm.name}`,
       amount: rentFarm.monthly_rent || 0,

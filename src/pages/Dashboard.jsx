@@ -2,7 +2,8 @@ import { useEffect, useState, useCallback } from "react";
 import usePullToRefresh from "../hooks/usePullToRefresh";
 import { base44 } from "@/api/base44Client";
 import StatCard from "../components/StatCard";
-import { Bird, Building2, Home, AlertTriangle, TrendingUp, DollarSign, Package, Syringe } from "lucide-react";
+import { Bird, Building2, AlertTriangle, TrendingUp, DollarSign, Package, Syringe } from "lucide-react";
+import MobileSelect from "../components/MobileSelect";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from "recharts";
 import { Link } from "react-router-dom";
 
@@ -14,6 +15,7 @@ export default function Dashboard() {
   const [vaccinations, setVaccinations] = useState([]);
   const [medInventory, setMedInventory] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedFarm, setSelectedFarm] = useState("all");
 
   const load = useCallback(() => Promise.all([
     base44.entities.Farm.list(),
@@ -32,17 +34,25 @@ export default function Dashboard() {
 
   useEffect(() => { load(); }, [load]);
 
-  const activeFlocks = flocks.filter(f => f.status === "active");
-  const totalRevenue = sales.reduce((s, x) => s + (x.total_amount || 0), 0);
-  const totalExpenses = expenses.reduce((s, x) => s + (x.amount || 0), 0);
+  const filteredFlocks = selectedFarm === "all" ? flocks : flocks.filter(f => f.farm_id === selectedFarm);
+  const filteredSales = selectedFarm === "all" ? sales : sales.filter(s => s.farm_id === selectedFarm);
+  const filteredExpenses = selectedFarm === "all" ? expenses : expenses.filter(e => e.farm_id === selectedFarm);
+  const filteredVaccinations = selectedFarm === "all" ? vaccinations : vaccinations.filter(v => {
+    const flock = flocks.find(f => f.id === v.flock_id);
+    return flock && flock.farm_id === selectedFarm;
+  });
+  const filteredMedInventory = selectedFarm === "all" ? medInventory : medInventory.filter(m => m.farm_id === selectedFarm);
+
+  const activeFlocks = filteredFlocks.filter(f => f.status === "active");
+  const totalRevenue = filteredSales.reduce((s, x) => s + (x.total_amount || 0), 0);
+  const totalExpenses = filteredExpenses.reduce((s, x) => s + (x.amount || 0), 0);
   const profit = totalRevenue - totalExpenses;
 
   const today = new Date().toISOString().split("T")[0];
-  const overdueVaccinations = vaccinations.filter(v => v.status === "scheduled" && v.scheduled_date < today);
-  const lowStockMeds = medInventory.filter(m => m.reorder_level && m.quantity_in_stock <= m.reorder_level);
+  const overdueVaccinations = filteredVaccinations.filter(v => v.status === "scheduled" && v.scheduled_date < today);
+  const lowStockMeds = filteredMedInventory.filter(m => m.reorder_level && m.quantity_in_stock <= m.reorder_level);
 
-  // Monthly sales chart
-  const monthlySales = sales.reduce((acc, s) => {
+  const monthlySales = filteredSales.reduce((acc, s) => {
     if (!s.sale_date) return acc;
     const month = s.sale_date.slice(0, 7);
     acc[month] = (acc[month] || 0) + (s.total_amount || 0);
@@ -69,9 +79,22 @@ export default function Dashboard() {
           <span className="ml-2 text-xs text-muted-foreground">Refreshing...</span>
         </div>
       )}
-      <div className="mb-6">
-        <h1 className="text-xl font-bold text-foreground">Dashboard</h1>
-        <p className="text-muted-foreground text-sm mt-0.5">Overview of all farm operations</p>
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-foreground">Dashboard</h1>
+          <p className="text-muted-foreground text-sm mt-0.5">Overview of farm operations</p>
+        </div>
+        <div className="w-full sm:w-56">
+          <MobileSelect
+            value={selectedFarm}
+            onValueChange={setSelectedFarm}
+            placeholder="Select farm"
+            options={[
+              { value: "all", label: "All Farms" },
+              ...farms.map(f => ({ value: f.id, label: f.name }))
+            ]}
+          />
+        </div>
       </div>
 
       {/* Alerts */}
@@ -100,7 +123,7 @@ export default function Dashboard() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <StatCard title="Total Farms" value={farms.length} icon={Building2} color="blue" />
+        <StatCard title="Total Farms" value={selectedFarm === "all" ? farms.length : 1} icon={Building2} color="blue" />
         <StatCard title="Active Flocks" value={activeFlocks.length} icon={Bird} color="green" />
         <StatCard title="Live Birds" value={totalBirds.toLocaleString()} icon={Bird} color="primary" />
         <StatCard title="Net Profit" value={`PKR ${profit.toLocaleString()}`} icon={DollarSign} color={profit >= 0 ? "green" : "red"} subtitle={`Revenue: $${totalRevenue.toLocaleString()}`} />

@@ -25,7 +25,8 @@ const navItems = [
   { label: "Expenses", icon: DollarSign, path: "/expenses" },
   { label: "Reports", icon: BarChart3, path: "/reports" },
   { label: "Staff", icon: Users, path: "/staff" },
-  { label: "Contacts", icon: BookUser, path: "/contacts" },
+  { label: "Suppliers", icon: BookUser, path: "/suppliers" },
+  { label: "Buyers", icon: BookUser, path: "/buyers" },
 ];
 
 const moreNavItems = [
@@ -40,7 +41,8 @@ const moreNavItems = [
   { label: "Expenses", icon: DollarSign, path: "/expenses" },
   { label: "Reports", icon: BarChart3, path: "/reports" },
   { label: "Staff", icon: Users, path: "/staff" },
-  { label: "Contacts", icon: BookUser, path: "/contacts" },
+  { label: "Suppliers", icon: BookUser, path: "/suppliers" },
+  { label: "Buyers", icon: BookUser, path: "/buyers" },
   { label: "Profile", icon: User, path: "/profile" },
 ];
 

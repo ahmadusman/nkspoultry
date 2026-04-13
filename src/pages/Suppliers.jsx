@@ -15,48 +15,44 @@ const empty = {
   address: "", city: "", category: "", status: "active", notes: ""
 };
 
-const CATEGORIES_SUPPLIER = ["feed", "medicine", "chicks", "equipment", "transport", "other"];
-const CATEGORIES_BUYER = ["birds", "eggs", "other"];
+const CATEGORIES = ["feed", "medicine", "chicks", "equipment", "transport", "other"];
 
-export default function Contacts() {
-  const [contacts, setContacts] = useState([]);
+export default function Suppliers() {
+  const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(empty);
-  const [tab, setTab] = useState("supplier");
 
   const load = useCallback(() =>
-    base44.entities.Contact.list("-created_date").then(d => { setContacts(d); setLoading(false); }), []);
+    base44.entities.Contact.filter({ contact_type: "supplier" }, "-created_date")
+      .then(d => { setItems(d); setLoading(false); }), []);
 
   useEffect(() => { load(); }, [load]);
 
-  const openAdd = () => { setForm({ ...empty, contact_type: tab }); setEditing(null); setModalOpen(true); };
+  const openAdd = () => { setForm(empty); setEditing(null); setModalOpen(true); };
   const openEdit = (row) => { setForm(row); setEditing(row.id); setModalOpen(true); };
 
   const save = async () => {
     setModalOpen(false);
     if (editing) {
-      setContacts(prev => prev.map(c => c.id === editing ? { ...c, ...form } : c));
+      setItems(prev => prev.map(c => c.id === editing ? { ...c, ...form } : c));
       await base44.entities.Contact.update(editing, form);
     } else {
       const tmp = { ...form, id: `tmp-${Date.now()}` };
-      setContacts(prev => [tmp, ...prev]);
+      setItems(prev => [tmp, ...prev]);
       await base44.entities.Contact.create(form);
     }
     load();
   };
 
   const del = async (id) => {
-    if (!confirm("Delete this contact?")) return;
-    setContacts(prev => prev.filter(c => c.id !== id));
+    if (!confirm("Delete this supplier?")) return;
+    setItems(prev => prev.filter(c => c.id !== id));
     await base44.entities.Contact.delete(id);
   };
 
   const set = (k, v) => setForm(p => ({ ...p, [k]: v }));
-
-  const filtered = contacts.filter(c => c.contact_type === tab);
-  const categories = tab === "supplier" ? CATEGORIES_SUPPLIER : CATEGORIES_BUYER;
 
   const columns = [
     { key: "name", label: "Name" },
@@ -87,37 +83,23 @@ export default function Contacts() {
   return (
     <div className="p-6">
       <PageHeader
-        title="Suppliers & Buyers"
-        subtitle={`${contacts.filter(c => c.contact_type === "supplier").length} suppliers · ${contacts.filter(c => c.contact_type === "buyer").length} buyers`}
-        actions={<Button size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1" />Add {tab === "supplier" ? "Supplier" : "Buyer"}</Button>}
+        title="Suppliers"
+        subtitle={`${items.length} supplier(s)`}
+        actions={<Button size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1" />Add Supplier</Button>}
       />
+      <DataTable columns={columns} data={items} searchKey="name" />
 
-      {/* Tabs */}
-      <div className="flex gap-2 mb-5">
-        {["supplier", "buyer"].map(t => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize ${tab === t ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}
-          >
-            {t === "supplier" ? "Suppliers" : "Buyers"} ({contacts.filter(c => c.contact_type === t).length})
-          </button>
-        ))}
-      </div>
-
-      <DataTable columns={columns} data={filtered} searchKey="name" />
-
-      <FormModal open={modalOpen} onClose={setModalOpen} title={editing ? `Edit ${form.contact_type === "supplier" ? "Supplier" : "Buyer"}` : `Add ${tab === "supplier" ? "Supplier" : "Buyer"}`}>
+      <FormModal open={modalOpen} onClose={setModalOpen} title={editing ? "Edit Supplier" : "Add Supplier"}>
         <div className="grid grid-cols-2 gap-4 mt-2">
-          <div>
-            <Label>Type *</Label>
-            <MobileSelect className="mt-1" value={form.contact_type} onValueChange={v => set("contact_type", v)} placeholder="Type"
-              options={[{ value: "supplier", label: "Supplier" }, { value: "buyer", label: "Buyer" }]} />
-          </div>
           <div>
             <Label>Category</Label>
             <MobileSelect className="mt-1" value={form.category} onValueChange={v => set("category", v)} placeholder="Select category"
-              options={(form.contact_type === "supplier" ? CATEGORIES_SUPPLIER : CATEGORIES_BUYER).map(c => ({ value: c, label: c.charAt(0).toUpperCase() + c.slice(1).replace(/_/g, " ") }))} />
+              options={CATEGORIES.map(c => ({ value: c, label: c.charAt(0).toUpperCase() + c.slice(1) }))} />
+          </div>
+          <div>
+            <Label>Status</Label>
+            <MobileSelect className="mt-1" value={form.status} onValueChange={v => set("status", v)} placeholder="Status"
+              options={[{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }]} />
           </div>
           <div className="col-span-2">
             <Label>Full Name *</Label>
@@ -139,11 +121,6 @@ export default function Contacts() {
             <Label>City</Label>
             <Input value={form.city} onChange={e => set("city", e.target.value)} className="mt-1" />
           </div>
-          <div>
-            <Label>Status</Label>
-            <MobileSelect className="mt-1" value={form.status} onValueChange={v => set("status", v)} placeholder="Status"
-              options={[{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }]} />
-          </div>
           <div className="col-span-2">
             <Label>Address</Label>
             <Input value={form.address} onChange={e => set("address", e.target.value)} className="mt-1" />
@@ -155,7 +132,7 @@ export default function Contacts() {
         </div>
         <div className="flex justify-end gap-2 mt-6">
           <Button variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button>
-          <Button onClick={save}>{editing ? "Update" : "Add"}</Button>
+          <Button onClick={save}>{editing ? "Update" : "Add"} Supplier</Button>
         </div>
       </FormModal>
     </div>

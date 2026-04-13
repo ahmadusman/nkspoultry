@@ -20,7 +20,8 @@ import Reports from './pages/Reports';
 import Staff from './pages/Staff';
 import ThemeProvider from './components/ThemeProvider';
 import ProfileSettings from './pages/ProfileSettings';
-import Contacts from './pages/Contacts';
+import Suppliers from './pages/Suppliers';
+import Buyers from './pages/Buyers';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -58,7 +59,8 @@ const AuthenticatedApp = () => {
         <Route path="/reports" element={<Reports />} />
         <Route path="/staff" element={<Staff />} />
         <Route path="/profile" element={<ProfileSettings />} />
-        <Route path="/contacts" element={<Contacts />} />
+        <Route path="/suppliers" element={<Suppliers />} />
+        <Route path="/buyers" element={<Buyers />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>

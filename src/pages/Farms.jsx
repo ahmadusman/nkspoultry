@@ -9,15 +9,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, DollarSign, CheckCircle, Home } from "lucide-react";
+import { useState as useModalState } from "react";
 import { useFarmAccess } from "../hooks/useFarmAccess";
 
-const empty = { name: "", location: "", address: "", manager_email: "", sub_admin_email: "", total_area_sqft: "", status: "active", notes: "" };
+const empty = { name: "", location: "", address: "", manager_email: "", sub_admin_email: "", total_area_sqft: "", ownership_type: "owned", landlord_name: "", landlord_phone: "", monthly_rent: "", rent_due_day: "1", status: "active", notes: "" };
 
 export default function Farms() {
   const [farms, setFarms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [rentOpen, setRentOpen] = useState(false);
+  const [rentFarm, setRentFarm] = useState(null);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(empty);
   const { currentUser } = useAuth();
@@ -31,9 +34,34 @@ export default function Farms() {
   const openAdd = () => { setForm(empty); setEditing(null); setModalOpen(true); };
   const openEdit = (row) => { setForm(row); setEditing(row.id); setModalOpen(true); };
 
+  const openRent = (farm) => { setRentFarm(farm); setRentOpen(true); };
+
+  const payRent = async () => {
+    const today = new Date().toISOString().split("T")[0];
+    await base44.entities.Expense.create({
+      farm_id: rentFarm.id,
+      expense_date: today,
+      category: "infrastructure",
+      expense_type: "opex",
+      description: `Monthly Rent - ${rentFarm.name}`,
+      amount: rentFarm.monthly_rent || 0,
+      vendor: rentFarm.landlord_name || "Landlord",
+      notes: `Rent payment for ${rentFarm.name} to ${rentFarm.landlord_name || "landlord"}`,
+    });
+    await base44.entities.Farm.update(rentFarm.id, { rent_status: "paid", last_rent_paid_date: today });
+    setRentOpen(false);
+    load();
+  };
+
+  const markRentUnpaid = async () => {
+    await base44.entities.Farm.update(rentFarm.id, { rent_status: "unpaid" });
+    setRentOpen(false);
+    load();
+  };
+
   const save = async () => {
     const { sub_admin_email, ...farmFields } = form;
-    const data = { ...farmFields, total_area_sqft: farmFields.total_area_sqft ? Number(farmFields.total_area_sqft) : undefined };
+    const data = { ...farmFields, total_area_sqft: farmFields.total_area_sqft ? Number(farmFields.total_area_sqft) : undefined, monthly_rent: farmFields.monthly_rent ? Number(farmFields.monthly_rent) : undefined, rent_due_day: farmFields.rent_due_day ? Number(farmFields.rent_due_day) : undefined };
     setModalOpen(false);
     if (editing) {
       setFarms(prev => prev.map(f => f.id === editing ? { ...f, ...data } : f));
@@ -73,11 +101,36 @@ export default function Farms() {
     { key: "location", label: "Location" },
     { key: "manager_email", label: "Manager" },
     { key: "total_area_sqft", label: "Area (sqft)", render: v => v ? v.toLocaleString() : "—" },
+    {
+      key: "ownership_type", label: "Ownership", render: (v, row) => (
+        <div className="flex flex-col gap-0.5">
+          <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${ v === "rented" ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-blue-50 text-blue-700 border-blue-200" }`}>
+            {v === "rented" ? "Rented" : "Owned"}
+          </span>
+          {v === "rented" && row.monthly_rent && (
+            <span className="text-xs text-muted-foreground">PKR {Number(row.monthly_rent).toLocaleString()}/mo</span>
+          )}
+        </div>
+      )
+    },
+    {
+      key: "rent_status", label: "Rent", render: (v, row) => {
+        if (row.ownership_type !== "rented") return <span className="text-muted-foreground text-xs">—</span>;
+        return (
+          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium border ${ v === "paid" ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-red-50 text-red-700 border-red-200" }`}>
+            {v === "paid" ? "✓ Paid" : "⏳ Due"}
+          </span>
+        );
+      }
+    },
     { key: "status", label: "Status", render: v => <StatusBadge status={v} /> },
     {
       key: "id", label: "Actions", sortable: false, render: (id, row) => (
         <div className="flex gap-2">
           <button onClick={e => { e.stopPropagation(); openEdit(row); }} className="text-muted-foreground hover:text-foreground"><Pencil className="w-4 h-4" /></button>
+          {row.ownership_type === "rented" && row.monthly_rent && (
+            <button onClick={e => { e.stopPropagation(); openRent(row); }} className="text-muted-foreground hover:text-primary" title="Manage Rent"><DollarSign className="w-4 h-4" /></button>
+          )}
           {isOwner && <button onClick={e => { e.stopPropagation(); del(id); }} className="text-muted-foreground hover:text-destructive"><Trash2 className="w-4 h-4" /></button>}
         </div>
       )
@@ -113,6 +166,39 @@ export default function Farms() {
             <Label>Full Address</Label>
             <Input value={form.address} onChange={e => set("address", e.target.value)} className="mt-1" />
           </div>
+          <div className="col-span-2">
+            <Label>Ownership Type</Label>
+            <Select value={form.ownership_type} onValueChange={v => set("ownership_type", v)}>
+              <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="owned">Owned</SelectItem>
+                <SelectItem value="rented">Rented</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {form.ownership_type === "rented" && (
+            <>
+              <div className="col-span-2 border-t border-border pt-3">
+                <p className="text-xs font-semibold text-muted-foreground uppercase mb-3">Landlord & Rent Details</p>
+              </div>
+              <div>
+                <Label>Landlord Name</Label>
+                <Input value={form.landlord_name} onChange={e => set("landlord_name", e.target.value)} className="mt-1" placeholder="e.g. Malik Arshad" />
+              </div>
+              <div>
+                <Label>Landlord Phone</Label>
+                <Input value={form.landlord_phone} onChange={e => set("landlord_phone", e.target.value)} className="mt-1" placeholder="e.g. 0300-1234567" />
+              </div>
+              <div>
+                <Label>Monthly Rent (PKR)</Label>
+                <Input type="number" min="0" value={form.monthly_rent} onChange={e => set("monthly_rent", e.target.value)} className="mt-1" placeholder="e.g. 50000" />
+              </div>
+              <div>
+                <Label>Rent Due Day (of month)</Label>
+                <Input type="number" min="1" max="31" value={form.rent_due_day} onChange={e => set("rent_due_day", e.target.value)} className="mt-1" placeholder="e.g. 1" />
+              </div>
+            </>
+          )}
           <div>
             <Label>Manager Email</Label>
             <Input type="email" value={form.manager_email} onChange={e => set("manager_email", e.target.value)} className="mt-1" />
@@ -140,6 +226,42 @@ export default function Farms() {
           <Button variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button>
           <Button onClick={save}>{editing ? "Update" : "Create"} Farm</Button>
         </div>
+      </FormModal>
+
+      {/* Rent Payment Modal */}
+      <FormModal open={rentOpen} onClose={setRentOpen} title="Farm Rent Payment">
+        {rentFarm && (
+          <div className="mt-2 space-y-4">
+            <div className="bg-muted/40 rounded-xl p-4 space-y-1">
+              <p className="font-semibold">{rentFarm.name}</p>
+              <p className="text-sm text-muted-foreground">{rentFarm.location}</p>
+              <p className="text-sm">Landlord: <strong>{rentFarm.landlord_name || "—"}</strong> {rentFarm.landlord_phone && `· ${rentFarm.landlord_phone}`}</p>
+              <p className="text-sm">Monthly Rent: <strong>PKR {Number(rentFarm.monthly_rent || 0).toLocaleString()}</strong></p>
+              <p className="text-sm">Status: {rentFarm.rent_status === "paid"
+                ? <span className="text-emerald-600 font-medium">✓ Paid</span>
+                : <span className="text-red-600 font-medium">⏳ Due</span>}
+              </p>
+              {rentFarm.last_rent_paid_date && <p className="text-xs text-muted-foreground">Last paid: {new Date(rentFarm.last_rent_paid_date).toLocaleDateString()}</p>}
+            </div>
+            {rentFarm.rent_status !== "paid" ? (
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-sm text-emerald-800">
+                <p className="font-medium mb-1">Mark Rent as Paid?</p>
+                <p className="text-xs">Creates an <strong>Infrastructure expense of PKR {Number(rentFarm.monthly_rent || 0).toLocaleString()}</strong> and marks rent as paid.</p>
+              </div>
+            ) : (
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800">
+                <p className="font-medium mb-1">Mark Rent as Unpaid?</p>
+                <p className="text-xs">Reverts rent to due/unpaid status.</p>
+              </div>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setRentOpen(false)}>Cancel</Button>
+              {rentFarm.rent_status !== "paid"
+                ? <Button onClick={payRent} className="bg-emerald-600 hover:bg-emerald-700"><CheckCircle className="w-4 h-4 mr-1" />Pay Rent & Add Expense</Button>
+                : <Button variant="destructive" onClick={markRentUnpaid}>Mark as Unpaid</Button>}
+            </div>
+          </div>
+        )}
       </FormModal>
     </div>
   );

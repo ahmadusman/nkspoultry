@@ -29,6 +29,46 @@
       "type": "number",
       "title": "Total Area (sqft)"
     },
+    "ownership_type": {
+      "type": "string",
+      "enum": [
+        "owned",
+        "rented"
+      ],
+      "title": "Ownership Type",
+      "default": "owned"
+    },
+    "landlord_name": {
+      "type": "string",
+      "title": "Landlord Name"
+    },
+    "landlord_phone": {
+      "type": "string",
+      "title": "Landlord Phone"
+    },
+    "monthly_rent": {
+      "type": "number",
+      "title": "Monthly Rent (PKR)"
+    },
+    "rent_due_day": {
+      "type": "number",
+      "title": "Rent Due Day (of month)",
+      "default": 1
+    },
+    "rent_status": {
+      "type": "string",
+      "enum": [
+        "paid",
+        "unpaid"
+      ],
+      "title": "Rent Status",
+      "default": "unpaid"
+    },
+    "last_rent_paid_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Last Rent Paid Date"
+    },
     "status": {
       "type": "string",
       "enum": [

@@ -28,6 +28,10 @@
       "title": "Mortality Count",
       "default": 0
     },
+    "mortality_photo_url": {
+      "type": "string",
+      "title": "Mortality Photo URL"
+    },
     "culled_count": {
       "type": "number",
       "title": "Culled Count",

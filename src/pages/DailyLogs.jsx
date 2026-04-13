@@ -9,13 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Camera, MessageCircle, X } from "lucide-react";
 import { useFarmAccess } from "../hooks/useFarmAccess";
 
 const empty = {
   flock_id: "", farm_id: "", house_id: "", log_date: new Date().toISOString().split("T")[0],
   day_age: "", mortality_count: 0, culled_count: 0, feed_consumed_kg: "", water_consumed_liters: "",
-  avg_weight_g: "", temperature_min: "", temperature_max: "", humidity_percent: "", eggs_collected: "", notes: ""
+  avg_weight_g: "", temperature_min: "", temperature_max: "", humidity_percent: "", eggs_collected: "",
+  mortality_photo_url: "", notes: ""
 };
 
 export default function DailyLogs() {
@@ -27,6 +28,8 @@ export default function DailyLogs() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(empty);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [savedLog, setSavedLog] = useState(null);
 
   const load = useCallback(() => Promise.all([
     base44.entities.DailyLog.list("-log_date", 100),
@@ -76,7 +79,38 @@ export default function DailyLogs() {
       setLogs(prev => [tmp, ...prev]);
       await base44.entities.DailyLog.create(data);
     }
+    setSavedLog({ ...data, flockLabel: flockLabel(data.flock_id), farmName: farmName(data.farm_id) });
     load();
+  };
+
+  const uploadMortalityPhoto = async (file) => {
+    if (!file) return;
+    setPhotoUploading(true);
+    const { file_url } = await base44.integrations.Core.UploadFile({ file });
+    set("mortality_photo_url", file_url);
+    setPhotoUploading(false);
+  };
+
+  const buildWhatsAppText = (log) => {
+    const lines = [
+      `🐔 *Daily Farm Report*`,
+      `📅 Date: ${log.log_date}`,
+      `🏠 Farm: ${log.farmName}`,
+      `🐣 Flock: ${log.flockLabel}`,
+      `📆 Day Age: ${log.day_age ?? "—"}`,
+      ``,
+      `💀 Mortality: ${log.mortality_count ?? 0}`,
+      `✂️ Culled: ${log.culled_count ?? 0}`,
+      `🌾 Feed: ${log.feed_consumed_kg ?? "—"} kg`,
+      `💧 Water: ${log.water_consumed_liters ?? "—"} L`,
+      `⚖️ Avg Weight: ${log.avg_weight_g ?? "—"} g`,
+      `🥚 Eggs: ${log.eggs_collected ?? "—"}`,
+      `🌡️ Temp: ${log.temperature_min ?? "—"}–${log.temperature_max ?? "—"} °C`,
+      `💧 Humidity: ${log.humidity_percent ?? "—"}%`,
+      `📊 FCR: ${log.fcr ?? "—"}`,
+      log.notes ? `\n📝 Notes: ${log.notes}` : "",
+    ];
+    return encodeURIComponent(lines.filter(Boolean).join("\n"));
   };
 
   const del = async (id) => {
@@ -154,6 +188,25 @@ export default function DailyLogs() {
             <Input type="number" value={form.mortality_count} onChange={e => set("mortality_count", e.target.value)} className="mt-1" />
           </div>
           <div>
+            <Label className="flex items-center gap-1"><Camera className="w-3.5 h-3.5" /> Mortality Photo</Label>
+            <div className="mt-1">
+              {form.mortality_photo_url ? (
+                <div className="relative inline-block">
+                  <img src={form.mortality_photo_url} alt="Mortality" className="h-20 w-28 object-cover rounded-lg border border-border" />
+                  <button onClick={() => set("mortality_photo_url", "")} className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-destructive text-white rounded-full flex items-center justify-center">
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              ) : (
+                <label className={`flex items-center gap-2 px-3 py-2 border border-dashed border-border rounded-lg cursor-pointer hover:bg-muted/40 text-sm text-muted-foreground ${photoUploading ? "opacity-50 pointer-events-none" : ""}`}>
+                  <Camera className="w-4 h-4" />
+                  {photoUploading ? "Uploading..." : "Take / Upload Photo"}
+                  <input type="file" accept="image/*" capture="environment" className="hidden" onChange={e => uploadMortalityPhoto(e.target.files[0])} />
+                </label>
+              )}
+            </div>
+          </div>
+          <div>
             <Label>Culled Count</Label>
             <Input type="number" value={form.culled_count} onChange={e => set("culled_count", e.target.value)} className="mt-1" />
           </div>
@@ -195,6 +248,35 @@ export default function DailyLogs() {
           <Button onClick={save}>{editing ? "Update" : "Save"} Log</Button>
         </div>
       </FormModal>
+
+      {/* WhatsApp Share Modal */}
+      {savedLog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="bg-card rounded-2xl p-6 max-w-sm w-full shadow-xl">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center">
+                <MessageCircle className="w-4 h-4 text-white" />
+              </div>
+              <h3 className="font-semibold">Report Saved!</h3>
+            </div>
+            <p className="text-sm text-muted-foreground mb-4">Daily log saved successfully. Share the report with the owner via WhatsApp?</p>
+            <div className="flex gap-2">
+              <Button variant="outline" className="flex-1" onClick={() => setSavedLog(null)}>Skip</Button>
+              <a
+                href={`https://wa.me/?text=${buildWhatsAppText(savedLog)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1"
+                onClick={() => setSavedLog(null)}
+              >
+                <Button className="w-full bg-green-600 hover:bg-green-700 gap-2">
+                  <MessageCircle className="w-4 h-4" /> Send via WhatsApp
+                </Button>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

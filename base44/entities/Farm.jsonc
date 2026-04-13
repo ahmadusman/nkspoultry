@@ -46,9 +46,18 @@
       "type": "string",
       "title": "Landlord Phone"
     },
+    "rent_period": {
+      "type": "string",
+      "enum": [
+        "monthly",
+        "yearly"
+      ],
+      "title": "Rent Period",
+      "default": "monthly"
+    },
     "monthly_rent": {
       "type": "number",
-      "title": "Monthly Rent (PKR)"
+      "title": "Rent Amount (PKR)"
     },
     "rent_due_day": {
       "type": "number",

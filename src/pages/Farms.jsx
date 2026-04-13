@@ -13,7 +13,7 @@ import { Plus, Pencil, Trash2, DollarSign, CheckCircle, Home } from "lucide-reac
 import { useState as useModalState } from "react";
 import { useFarmAccess } from "../hooks/useFarmAccess";
 
-const empty = { name: "", location: "", address: "", manager_email: "", sub_admin_email: "", total_area_sqft: "", ownership_type: "owned", landlord_name: "", landlord_phone: "", monthly_rent: "", rent_due_day: "1", status: "active", notes: "" };
+const empty = { name: "", location: "", address: "", manager_email: "", sub_admin_email: "", total_area_sqft: "", ownership_type: "owned", landlord_name: "", landlord_phone: "", monthly_rent: "", rent_period: "monthly", rent_due_day: "1", status: "active", notes: "" };
 
 export default function Farms() {
   const [farms, setFarms] = useState([]);
@@ -108,7 +108,7 @@ export default function Farms() {
             {v === "rented" ? "Rented" : "Owned"}
           </span>
           {v === "rented" && row.monthly_rent && (
-            <span className="text-xs text-muted-foreground">PKR {Number(row.monthly_rent).toLocaleString()}/mo</span>
+            <span className="text-xs text-muted-foreground">PKR {Number(row.monthly_rent).toLocaleString()}/{row.rent_period === "yearly" ? "yr" : "mo"}</span>
           )}
         </div>
       )
@@ -190,11 +190,21 @@ export default function Farms() {
                 <Input value={form.landlord_phone} onChange={e => set("landlord_phone", e.target.value)} className="mt-1" placeholder="e.g. 0300-1234567" />
               </div>
               <div>
-                <Label>Monthly Rent (PKR)</Label>
+                <Label>Rent Period</Label>
+                <Select value={form.rent_period || "monthly"} onValueChange={v => set("rent_period", v)}>
+                  <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="monthly">Monthly</SelectItem>
+                    <SelectItem value="yearly">Yearly</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Rent Amount (PKR)</Label>
                 <Input type="number" min="0" value={form.monthly_rent} onChange={e => set("monthly_rent", e.target.value)} className="mt-1" placeholder="e.g. 50000" />
               </div>
               <div>
-                <Label>Rent Due Day (of month)</Label>
+                <Label>{form.rent_period === "yearly" ? "Rent Due Month" : "Rent Due Day (of month)"}</Label>
                 <Input type="number" min="1" max="31" value={form.rent_due_day} onChange={e => set("rent_due_day", e.target.value)} className="mt-1" placeholder="e.g. 1" />
               </div>
             </>
@@ -236,7 +246,7 @@ export default function Farms() {
               <p className="font-semibold">{rentFarm.name}</p>
               <p className="text-sm text-muted-foreground">{rentFarm.location}</p>
               <p className="text-sm">Landlord: <strong>{rentFarm.landlord_name || "—"}</strong> {rentFarm.landlord_phone && `· ${rentFarm.landlord_phone}`}</p>
-              <p className="text-sm">Monthly Rent: <strong>PKR {Number(rentFarm.monthly_rent || 0).toLocaleString()}</strong></p>
+              <p className="text-sm">Rent: <strong>PKR {Number(rentFarm.monthly_rent || 0).toLocaleString()}</strong> / {rentFarm.rent_period === "yearly" ? "year" : "month"}</p>
               <p className="text-sm">Status: {rentFarm.rent_status === "paid"
                 ? <span className="text-emerald-600 font-medium">✓ Paid</span>
                 : <span className="text-red-600 font-medium">⏳ Due</span>}
@@ -246,7 +256,7 @@ export default function Farms() {
             {rentFarm.rent_status !== "paid" ? (
               <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-sm text-emerald-800">
                 <p className="font-medium mb-1">Mark Rent as Paid?</p>
-                <p className="text-xs">Creates an <strong>Infrastructure expense of PKR {Number(rentFarm.monthly_rent || 0).toLocaleString()}</strong> and marks rent as paid.</p>
+                <p className="text-xs">Creates an <strong>Infrastructure expense of PKR {Number(rentFarm.monthly_rent || 0).toLocaleString()}</strong> ({rentFarm.rent_period === "yearly" ? "yearly" : "monthly"}) and marks rent as paid.</p>
               </div>
             ) : (
               <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800">

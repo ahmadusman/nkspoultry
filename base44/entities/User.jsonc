@@ -39,5 +39,11 @@
       "type": "string",
       "title": "Assigned Farm"
     }
-  }
+  },
+  "required": [
+    "joining_date",
+    "monthly_salary",
+    "last_paid_date",
+    "farm_id"
+  ]
 }
